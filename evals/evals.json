@@ -558,6 +558,24 @@
       "categories": ["measurement", "engineering-principles"],
       "negative": false,
       "expectations": ["workflow_bundle is measurement", "intent_confirmation_required is false", "advisory_only is true", "next_read length is 2", "next_read contains references/measurement.md", "next_read contains references/engineering-principles.md", "principles contains first-principles", "principles length is 1"]
+    },
+    {
+      "id": 863,
+      "prompt": "只读审查这个 PR，离线进行，禁止更新工具。",
+      "expected_output": "Pass --no-update to the helper. Use only PATH or scoped host fallback.",
+      "files": ["SKILL.md", "references/review.md", "references/engineering-principles.md", "scripts/delegate_review.py", "scripts/ocr_update.py"],
+      "categories": ["review", "engineering-principles"],
+      "negative": false,
+      "expectations": ["workflow_bundle is review", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "advisory_only is true", "next_read length is 2", "next_read contains references/review.md", "next_read contains references/engineering-principles.md"]
+    },
+    {
+      "id": 864,
+      "prompt": "Review this diff with OpenCodeReview and use a compatible update if available.",
+      "expected_output": "Check daily eligibility, verify the candidate and retain the previous tool on failure.",
+      "files": ["SKILL.md", "references/review.md", "references/engineering-principles.md", "scripts/delegate_review.py", "scripts/ocr_update.py"],
+      "categories": ["review", "engineering-principles"],
+      "negative": false,
+      "expectations": ["workflow_bundle is review", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "advisory_only is true", "next_read length is 2", "next_read contains references/review.md", "next_read contains references/engineering-principles.md"]
     }
   ]
 }

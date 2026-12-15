@@ -38,7 +38,7 @@ class DelegationTests(unittest.TestCase):
 
     def prepare(self, **kwargs):
         self.run.side_effect = [response(self.preview), response(self.rules)]
-        return bridge.prepare(self.repo, **kwargs)
+        return bridge.prepare(self.repo, no_update=True, **kwargs)
 
     def test_workspace_preserves_exclusions_and_does_not_claim_a_review(self):
         result = self.prepare()

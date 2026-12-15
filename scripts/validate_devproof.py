@@ -24,7 +24,7 @@ def inspect_package() -> list[str]:
     interface = yaml.safe_load((ROOT / "agents/openai.yaml").read_text(encoding="utf-8"))["interface"]
     if front["name"] != "devproof" or "$" + front["name"] not in interface["default_prompt"]:
         errors.append("Skill name and activation prompt must match")
-    for name in ("scripts/delegate_review.py", "assets/skill-review.json", "references/review.md"):
+    for name in ("scripts/delegate_review.py", "scripts/ocr_update.py", "assets/skill-review.json", "references/review.md"):
         if not (ROOT / name).is_file():
             errors.append(f"Missing review component: {name}")
     docs = [ROOT / "SKILL.md", ROOT / "README.md", *ROOT.glob("references/*.md"), *ROOT.glob("docs/*.md")]

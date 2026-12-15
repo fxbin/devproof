@@ -1,6 +1,7 @@
 # scripts/
 > L2 | Parent: ../AGENTS.md
 
+ocr_update.py 按自然日验证 npm 平台包，保留原安装并回退。
 delegate_review.py 读取目标差异清单和分组规则，留给宿主逐项审查。
 route_request.py 按场景推荐验证资料与工程原则，不授权执行。
 check_migrations.py 对照有序 ID，区分待执行和漂移。

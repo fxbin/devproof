@@ -43,7 +43,11 @@ Use [engineering principles](references/engineering-principles.md) when a decisi
 
 ## Code review default
 
-For an authorized Git diff, follow the review guide and run [the delegated review helper](scripts/delegate_review.py) with the confirmed scope. It asks OpenCodeReview for paths and rules. The host must inspect the diff and report coverage. Respect opt-outs. When unavailable, disclose the gap and review within scope using host tools. Never switch to native OCR automatically.
+For an authorized Git diff, follow the review guide and run [the delegated review helper](scripts/delegate_review.py) with the confirmed scope. OpenCodeReview supplies paths and rules. The host inspects the diff and reports coverage.
+
+- Skip the helper if the user declines OCR. If it is unavailable, disclose the gap and review within scope using host tools. Never switch to native OCR automatically.
+- Pass `--no-update` for read-only work, offline use, pinned versions or restrictions on updates, network or cache writes.
+- Otherwise, the first eligible review each local day checks npm for a newer OCR release. Only a verified copy enters the private cache. The original installation remains available.
 
 ## Output
 

@@ -9,7 +9,7 @@ requirements.txt 列出证据校验和开发测试依赖。
 agents/openai.yaml 定义宿主提示词和触发短语。
 assets/ 提供量化报告模板。
 references/ 按验证主题提供指引、格式与历史案例。
-scripts/ 提供证据校验和委托审查辅助，不调用额外模型。
+scripts/ 提供证据校验、委托审查与 OCR 兼容更新。
 tests/ 通过 unittest 验证证据和工具行为。
 evals/evals.json 记录提示请求和预期阅读范围。
 evals/eval-meta.json 把资料查询命令交给主仓评测器。

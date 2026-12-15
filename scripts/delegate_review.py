@@ -2,7 +2,7 @@
 """
 [INPUT]: Git 仓库根目录、审查范围和本机 OpenCodeReview CLI。
 [OUTPUT]: 以 JSON 返回待审文件、排除原因和规则，或明确回退原因。
-[POS]: 只调用 delegate preview 和 rule。实际审查由宿主执行。
+[POS]: 由 ocr_update 选择兼容版本。实际审查由宿主执行。
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 """
 import argparse
@@ -13,15 +13,19 @@ import shutil
 import subprocess
 import sys
 
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+import ocr_update
 
-def delegate(binary, repo, action, options, paths=()):
+
+def delegate(binary, repo, action, options, paths=(), timeout=90):
     command = [binary, "delegate", action, "--format", "json", *options]
     if paths:
         command.extend(["--", *paths])
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     env["OCR_NO_UPDATE"] = "1"
     result = subprocess.run(command, cwd=repo, env=env, stdin=subprocess.DEVNULL,
-                            capture_output=True, timeout=90, check=False)
+                            capture_output=True, timeout=timeout, check=False)
     if result.returncode:
         raise ValueError(f"ocr delegate {action} failed (exit {result.returncode})")
     data = json.loads(result.stdout)
@@ -30,7 +34,7 @@ def delegate(binary, repo, action, options, paths=()):
     return data
 
 
-def prepare(repo, base=None, target=None, commit=None):
+def prepare(repo, base=None, target=None, commit=None, no_update=False):
     binary = shutil.which("ocr")
     if not binary:
         raise ValueError("ocr CLI unavailable")
@@ -40,13 +44,21 @@ def prepare(repo, base=None, target=None, commit=None):
         raise ValueError("select either a range or a commit")
     if any(not ref.strip() or ref.startswith("-") for ref in (base, target, commit) if ref is not None):
         raise ValueError("invalid Git reference")
+
+    def review(selected):
+        return plan_review(selected, repo, base, target, commit)
+
+    return ocr_update.run(binary, review, plan_review, disabled=no_update)
+
+
+def plan_review(binary, repo, base, target, commit, timeout=90):
     options, mode = [], "workspace"
     if commit:
         options, mode = ["--commit", commit], "commit"
     elif base:
         options, mode = ["--from", base, "--to", target or "HEAD"], "range"
 
-    plan = delegate(binary, repo, "preview", options)
+    plan = delegate(binary, repo, "preview", options, timeout=timeout)
     if plan["mode"] != mode or Path(plan["repository"]).resolve() != repo.resolve():
         raise ValueError("unexpected repository or comparison mode")
     if mode == "range" and (not plan.get("merge_base") or plan["from"] != base or plan["to"] != (target or "HEAD")):
@@ -70,7 +82,7 @@ def prepare(repo, base=None, target=None, commit=None):
     groups = []
     for start in range(0, len(paths), 40):
         batch = paths[start:start + 40]
-        rules = delegate(binary, repo, "rule", options, batch)["groups"]
+        rules = delegate(binary, repo, "rule", options, batch, timeout=timeout)["groups"]
         if not isinstance(rules, list) or any(not isinstance(g.get("rule"), str) or not g["rule"].strip()
                                               or not isinstance(g["files"], list) for g in rules):
             raise ValueError("invalid rule group")
@@ -90,10 +102,11 @@ def main():
     parser.add_argument("--from", dest="base")
     parser.add_argument("--to", dest="target")
     parser.add_argument("--commit")
+    parser.add_argument("--no-update", action="store_true", help="Use PATH only. Skip update checks and cache writes.")
     args = parser.parse_args()
     try:
         result = prepare(**vars(args))
-    except (OSError, subprocess.TimeoutExpired, ValueError, TypeError, KeyError, AttributeError) as exc:
+    except ocr_update.REVIEW_ERRORS as exc:
         print(json.dumps({"status": "host_fallback", "reviewed_files": 0, "reason": str(exc)}))
         return 2
     print(json.dumps(result, ensure_ascii=False))

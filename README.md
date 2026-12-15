@@ -1,6 +1,6 @@
 # DevProof
 
-[![Version](https://img.shields.io/badge/version-v9.1.0-8b5cf6)](./VERSION) · [MIT](LICENSE) · [本地演示](docs/index.html) · [版本演进](docs/history.html) · [升级说明](docs/release-notes.md)
+[![Version](https://img.shields.io/badge/version-v9.2.0-8b5cf6)](./VERSION) · [MIT](LICENSE) · [本地演示](docs/index.html) · [版本演进](docs/history.html) · [升级说明](docs/release-notes.md)
 
 日常开发直接遵循项目约定。设计功能时先弄清约束，验证效果时区分各项改动的贡献，审查代码时检查复杂度是否必要。
 
@@ -35,9 +35,23 @@ ocr delegate preview --help
 $devproof 请审查当前分支相对 main 的提交，只读检查，列出可复现的问题、跳过的文件和实际覆盖率。
 ```
 
-DevProof 在审查 PR、明确要求审查代码或改动涉及支付、权限等高风险逻辑时，优先用 [委托模式](references/review.md)。只调用本机 CLI 的文件筛选与规则解析。当前编程助手负责读代码、定位问题和输出结论，沿用宿主的身份、额度与数据策略。无需为 OCR 另配模型密钥或安装第二个技能。没有 CLI 或无法限定范围时，明确报告并回退到宿主检查，不会自动安装工具或切换到原生审查。
+DevProof 在审查 PR、明确要求审查代码或改动涉及支付、权限等高风险逻辑时，优先用 [委托模式](references/review.md)。本机 CLI 负责文件筛选与规则解析。当前编程助手负责读代码、定位问题和输出结论，沿用宿主的身份、额度与数据策略。无需为 OCR 另配模型密钥或安装第二个技能。没有 CLI 或无法限定范围时，明确报告并回退到宿主检查，不会补装缺失的 CLI 或切换到原生审查。
 
 分发包不内置 OCR 二进制。目标仓库的 `.opencodereview/rule.json` 决定额外的文件范围。Markdown 与部分测试默认会被排除。需要检查技能文档时，按项目约定合并[示例规则](assets/skill-review.json)，保留已有排除项。DevProof 不改写目标仓库配置。比较提交时也要核对工作区当前规则。工作区模式显示相对 HEAD 的净改动。检查暂存区时应单独看暂存差异。
+
+### OCR 每日更新
+
+已有 OCR 时，每个本地自然日第一次允许联网和写缓存的委托审查会查询 npm 官方稳定版。发现更高版本时，助手从官方 npm 平台包读取二进制，核对 SHA-512 和版本，再用临时 Git 仓库检查文件清单与规则覆盖。当前比较也成功后，才把新版保存在 `~/.cache/devproof/ocr/`。该目录由本机用户共享给自己的各个项目。全局安装与目标仓库保持原样。
+
+同日不重复查询。断网、下载失败或不兼容时沿用可用版本，下一自然日再试。更新只向 npm 请求公开包信息和平台文件，不上传仓库内容。首次下载需要额外时间。更新检查依赖本机已有的 Python 和 Git，无需额外定时任务。
+
+只读、离线、固定版本或禁止自动更新时，追加 `--no-update`，或设置 `OCR_NO_UPDATE=1`。此时直接使用 PATH 中的 OCR，跳过 DevProof 的更新缓存和版本探测。禁止使用 OCR 时，完全跳过委托脚本。
+
+```sh
+python3 -B scripts/delegate_review.py --repo /path/to/repo --from main --to HEAD --no-update
+```
+
+结果中的 `ocr.version` 表示实际选择的版本，禁更时为 null。`ocr.source` 区分 path 和 cache。`ocr.update` 标明更新成功、已检查、禁更或回退。直接运行 `ocr --version` 只反映 PATH 中的版本。
 
 ## 使用
 
