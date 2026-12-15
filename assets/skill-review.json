@@ -1,0 +1,29 @@
+{
+  "include": [
+    "**/SKILL.md",
+    "**/AGENTS.md",
+    "**/README.md",
+    "**/references/**/*.md",
+    "**/tests/**/*.py",
+    "**/*_test.go",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.test.js"
+  ],
+  "exclude": [
+    "**/gold-fragments/**",
+    "**/.vidt/**",
+    "output/**",
+    "**/__pycache__/**"
+  ],
+  "rules": [
+    {
+      "path": "**/*.md",
+      "rule": "Check changes to skill scope, activation, authorization, validation claims, examples, and local links against the actual implementation. Identify concrete mismatches only."
+    },
+    {
+      "path": "**/evals/evals.json",
+      "rule": "Check that new behavior is covered, ordinary requests stay direct, and assertions measure actual output without lowering the acceptance threshold."
+    }
+  ]
+}

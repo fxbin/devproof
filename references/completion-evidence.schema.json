@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:skill-hub:devproof:completion-evidence.schema",
+  "$comment": "[INPUT]: CI 或手工核验的完成证据。 [OUTPUT]: v1 字段及 CI 版本和提交约束。 [POS]: verify_completion_evidence.py 校验入口。 [PROTOCOL]: Update this header on change, then check AGENTS.md",
+  "dependentRequired": {
+    "ci_version": ["ci_sha", "generated_at"],
+    "ci_sha": ["ci_version", "generated_at"]
+  },
+  "title": "DevProof Completion Evidence",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "evidence_action",
+    "result",
+    "covered_scope",
+    "uncovered_scope",
+    "residual_risk",
+    "confidence_grade",
+    "evidence_refs"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "completion-evidence/v1"
+    },
+    "ci_version": {
+      "type": "string",
+      "pattern": "^v[0-9]+[.][0-9]+[.][0-9]+$"
+    },
+    "ci_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "generated_at": {
+      "type": "string"
+    },
+    "source_request": {
+      "type": "string"
+    },
+    "evidence_action": {
+      "type": "string",
+      "minLength": 1
+    },
+    "result": {
+      "type": "object",
+      "required": [
+        "status",
+        "summary"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "passed",
+            "failed",
+            "partial",
+            "not_run"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exit_code": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "covered_scope": {
+      "$ref": "#/$defs/non_empty_string_array"
+    },
+    "uncovered_scope": {
+      "$ref": "#/$defs/non_empty_string_array"
+    },
+    "residual_risk": {
+      "$ref": "#/$defs/non_empty_string_array"
+    },
+    "confidence_grade": {
+      "enum": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    "worker_model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verifier_model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "same_model_self_review": {
+      "type": "boolean"
+    },
+    "known_shortcuts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/known_shortcut_entry"
+      }
+    },
+    "evidence_refs": {
+      "$ref": "#/$defs/non_empty_string_array"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "non_empty_string_array": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "known_shortcut_entry": {
+      "type": "object",
+      "required": [
+        "location",
+        "ceiling",
+        "upgrade_path"
+      ],
+      "properties": {
+        "location": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ceiling": {
+          "type": "string",
+          "minLength": 1
+        },
+        "upgrade_path": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

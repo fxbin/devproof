@@ -1,0 +1,41 @@
+{
+  "summary": {
+    "overall_passed": true
+  },
+  "eval_run": {
+    "passed": 1,
+    "total": 1,
+    "cases": [
+      {
+        "id": 1,
+        "prompt": "Replace with the fixed correctness invariant for this user journey",
+        "passed": true,
+        "failures": []
+      }
+    ]
+  },
+  "measurement": {
+    "schema_version": "measurement/v1",
+    "contract": {
+      "metric_id": "page-typeable",
+      "user_outcome": "User can start typing after opening the page",
+      "unit": "ms",
+      "direction": "minimize",
+      "kind": "user",
+      "min_improvement": 0,
+      "min_samples": 1
+    },
+    "context": {
+      "scenario": "replace-with-fixture-identity",
+      "environment": "replace-with-toolchain-device-identity",
+      "harness": "replace-with-harness-version",
+      "aggregation": "replace-with-aggregation"
+    },
+    "observation": {
+      "value": 0,
+      "sample_count": 0,
+      "stable": false,
+      "evidence_refs": []
+    }
+  }
+}

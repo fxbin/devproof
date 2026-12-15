@@ -1,0 +1,168 @@
+/**
+ * [INPUT]: 导航、示例文本和各页的本地演示控件。
+ * [OUTPUT]: 更新菜单、复制反馈和内页示例。
+ * [POS]: 全站共享行为。首页判断逻辑在 home.js。
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
+const menu = document.querySelector(".hamburger");
+const nav = document.querySelector("#nav");
+function menuState(open) {
+  nav.classList.toggle("open",open);
+  menu.setAttribute("aria-expanded",String(open));
+  menu.setAttribute("aria-label",open ? "关闭菜单" : "展开菜单");
+}
+menu.addEventListener("click",event => {
+  const opening = !nav.classList.contains("open");
+  menuState(opening);
+  if (opening && event.detail === 0) nav.querySelector("a").focus();
+});
+document.addEventListener("click",e => {
+  if (!menu.contains(e.target)) menuState(false);
+});
+document.addEventListener("keydown",e => {
+  if (e.key === "Escape" && nav.classList.contains("open")) {
+    menuState(false);
+    menu.focus();
+  }
+});
+document.addEventListener("focusin",e => {
+  if (!nav.contains(e.target) && e.target !== menu) menuState(false);
+});
+let hideNotice;
+function notify(text) {
+  const notice = document.querySelector(".notice");
+  clearTimeout(hideNotice);
+  notice.textContent = text;
+  notice.classList.add("visible");
+  hideNotice = setTimeout(() => notice.classList.remove("visible"),2400);
+}
+document.querySelectorAll("[data-copy]").forEach(button => {
+  button.addEventListener("click", async () => {
+    const example = document.getElementById(button.dataset.copy);
+    try {
+      await navigator.clipboard.writeText(example.textContent.trim());
+      notify("已复制，可粘贴到编程助手");
+    } catch {
+      example.scrollIntoView({block:"center"});
+      getSelection().selectAllChildren(example);
+      notify("示例已选中，请手动复制");
+    }
+  });
+});
+
+// --- 每页只绑定实际存在的示例 ---
+const outcome = document.querySelector(".outcome");
+function bindChoices(selector,change) {
+  const options = document.querySelectorAll(selector);
+  options.forEach((item,index) => item.addEventListener("click",() => {
+    options.forEach(button => button.setAttribute("aria-pressed",String(item === button)));
+    change(index);
+  }));
+}
+const query = document.querySelector("#query");
+if (query) {
+  const results = [...document.querySelectorAll(".results li")];
+  const empty = results.pop();
+  let pending, late = false;
+  function filter(text) {
+    results.forEach(li => li.hidden = !li.textContent.includes(text.trim()));
+    empty.hidden = results.some(li => !li.hidden);
+  }
+  function update() {
+    clearTimeout(pending);
+    filter(query.value);
+    outcome.textContent = query.value.trim() ? "点击清空，观察列表是否恢复为三本书。" : "列表已恢复，三本书按原始顺序显示。";
+  }
+  bindChoices(".picker button",index => {
+    late = index === 1;
+    query.value = "算法";
+    update();
+  });
+  query.addEventListener("input",update);
+  document.querySelector("#clear").addEventListener("click",() => {
+    const previous = query.value;
+    query.value = "";
+    update();
+    if (late && previous.trim()) {
+      outcome.textContent = "已清空，旧请求还在路上…";
+      pending = setTimeout(() => {
+        filter(previous);
+        outcome.textContent = "复现成功。搜索框已空，列表却被上一次的搜索结果覆盖。";
+      },750);
+    }
+  });
+}
+const remote = document.querySelector(".remote");
+if (remote) {
+  const states = [
+    ["003","004",outcome.textContent],
+    ["002","—","线上还没执行 004。先核对这条变更的语句、锁表风险和恢复方案，再做预演。"],
+    ["002","004","迁移编号顺序一致。还需检查实际结构、校验和和恢复能力，不能仅凭编号放行。"]
+  ];
+  bindChoices(".picker button",index => {
+    const [second,last,text] = states[index];
+    remote.children[2].textContent = second;
+    remote.children[3].textContent = last;
+    remote.children[2].classList.toggle("warn",index === 0);
+    remote.children[3].classList.toggle("warn",index === 1);
+    outcome.textContent = text;
+  });
+}
+if (document.querySelector(".perf")) {
+  const results = [
+    "基线为五次冷启动的中位数。保持设备、网络与缓存条件一致，最多尝试三轮。",
+    "压缩首图后快了 0.6 秒。确认图片质量与布局没有退化，距离目标还有 0.4 秒。",
+    outcome.textContent,
+    "恢复冷启动后测得 2.6 秒。比基线快 0.9 秒，仍差 0.1 秒。三轮用完，停止试验。"
+  ];
+  bindChoices(".perf button",index => outcome.textContent = results[index]);
+}
+const memo = document.querySelector("#memo");
+if (memo) {
+  const fields = document.querySelectorAll(".handoff input");
+  const lines = ["已修改搜索框的清空逻辑，清空后恢复全部书目。","本地运行 python3 -m unittest discover，两项测试通过。","未验证慢速网络。下一步让旧搜索请求在清空后才返回，检查结果是否被覆盖。"];
+  function refreshMemo() {
+    memo.textContent = lines.filter((_,i) => fields[i].checked).join("") || "搜索问题已处理。";
+  }
+  fields.forEach(field => field.addEventListener("change",refreshMemo));
+  refreshMemo();
+}
+
+// --- 本地版本索引 ---
+const finder = document.querySelector("#find");
+if (finder) {
+  const groups = document.querySelectorAll(".log details");
+  function filterVersions() {
+    const keyword = finder.value.trim().toLowerCase();
+    let total = 0;
+    for (const group of groups) {
+      let matches = 0;
+      group.querySelectorAll("li").forEach(row => {
+        row.hidden = !row.textContent.toLowerCase().includes(keyword);
+        if (!row.hidden) matches++;
+      });
+      group.hidden = !matches;
+      group.open = Boolean(keyword && matches);
+      group.querySelector("summary small").textContent = matches + " 条";
+      total += matches;
+    }
+    document.querySelector("#count").textContent = keyword ? (total ? "找到 " + total + " 条记录" : "没有匹配结果，试试“迁移”或“v4.83”。") : "";
+  }
+  finder.addEventListener("input",filterVersions);
+  function openGroup(id) {
+    if (!/^#log-[2-9]$/.test(id)) return;
+    finder.value = "";
+    filterVersions();
+    const group = document.querySelector(id);
+    group.open = true;
+    group.scrollIntoView({block:"start"});
+  }
+  document.querySelectorAll("[data-jump]").forEach(link => link.addEventListener("click",event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (location.hash !== link.hash) history.pushState(null,"",link.hash);
+    openGroup(link.hash);
+  }));
+  window.addEventListener("hashchange",event => openGroup(new URL(event.newURL).hash));
+  openGroup(location.hash);
+}

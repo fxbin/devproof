@@ -1,0 +1,6 @@
+{
+  "router_command": "python scripts/route_request.py --text {prompt} --view summary --no-event-log",
+  "expectation_prefix": "",
+  "minimum_assertion_coverage": 1.0,
+  "note": "Checks advisory reference lookup only. These tests do not measure host activation, model decisions or delivery quality."
+}

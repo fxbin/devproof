@@ -1,0 +1,48 @@
+<!doctype html>
+<!--
+[INPUT]: 本地示例、共享样式与交互脚本。
+[OUTPUT]: 快了 1.3 秒，真的达标了吗？
+[POS]: DevProof 文档站的性能优化页。演示在浏览器内完成。
+[PROTOCOL]: Update this header on change, then check AGENTS.md
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>快了 1.3 秒，真的达标了吗？ · DevProof 工程验证</title>
+  <meta name="description" content="目标是把首页最大内容绘制时间（LCP）从 3.5 秒降到 2.5 秒。点选每一轮，看看为什么最快的一次不能算。">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="assets/site.css?v=v9.0.0">
+  <script defer src="assets/site.js?v=v9.0.0"></script>
+
+</head>
+<body>
+  <noscript><style>.hamburger,.tabs,.reset,.copy,.interactive { display:none } header .bar { height:auto;flex-wrap:wrap;padding-block:16px } #nav { display:flex;position:static;order:3;width:100%;flex-wrap:wrap;gap:10px;padding:12px 0 0;box-shadow:none } #nav a { height:32px;font-size:13px;border:0 }</style></noscript>
+  <a class="skip" href="#main">跳到正文</a>
+  <header><div class="wrap bar">
+    <div class="identity"><a class="brand" href="index.html" aria-label="DevProof 首页"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 36" fill="none" aria-hidden="true"><path fill="#215BFF" d="M2 1h16a17 17 0 1 1 0 34H2z"/><path fill="#91B6FF" d="M2 1h16L2 19z"/><path d="m10 19 5.4 5.4L27 11.6" stroke="white" stroke-width="4.1" stroke-linejoin="round"/></svg>DevProof</a><span class="tag tag--solid">v9.0.0</span></div>
+    <nav id="nav" aria-label="网站导航"><a href="index.html">概览</a><a href="architecture.html">使用场景</a><a href="engineering.html">发布与迁移</a><a href="matrix.html" aria-current="page">性能优化</a><a href="agents.html">复核与交接</a><a href="history.html">版本演进</a></nav>
+    <a class="github" href="https://github.com/fxbin/virtual-intelligent-dev-team" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 1a11.3 11.3 0 0 0-3.57 22c.56.1.77-.25.77-.54v-2.14c-3.15.68-3.81-1.34-3.81-1.34-.51-1.31-1.25-1.65-1.25-1.65-1.03-.7.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1.01 1.73 2.65 1.23 3.3.94.1-.73.39-1.23.71-1.51-2.51-.29-5.15-1.26-5.15-5.59 0-1.24.44-2.24 1.17-3.04-.12-.29-.51-1.43.11-2.99 0 0 .96-.31 3.11 1.16a10.8 10.8 0 0 1 5.67 0c2.16-1.47 3.11-1.16 3.11-1.16.62 1.56.23 2.7.11 2.99.73.8 1.17 1.8 1.17 3.04 0 4.34-2.65 5.29-5.17 5.57.4.35.77 1.04.77 2.1v3.14c0 .3.21.65.78.54A11.3 11.3 0 0 0 12 1Z"/></svg>GitHub<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    <button class="hamburger" aria-label="展开菜单" aria-controls="nav" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18M3 16h18"/></svg></button>
+  </div></header>
+  <main id="main">
+    <section class="mast"><div class="wrap mast-grid"><div class="mast-text">
+      <p class="eyebrow">Performance</p><h1>快了 1.3 秒，真的达标了吗？</h1><p class="lead">目标是把首页最大内容绘制时间（LCP）从 3.5 秒降到 2.5 秒。点选每一轮，看看为什么最快的一次不能算。</p>
+      <a class="next" href="#guide">查看核查步骤 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg></a></div>
+      <div class="widget"><div class="widget-head"><strong><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h16M7 14l4-5 3 3 6-7M16 5h4v4"/></svg>首页 LCP · 目标 2.5 秒</strong><span class="local"><i></i>本地模拟</span></div>
+
+  <div class="perf"><button type="button" aria-pressed="false" data-round="0"><span>基线</span><i style="--w:87.5%"></i><b>3.5 s</b></button><button type="button" aria-pressed="false" data-round="1"><span>第一轮</span><i style="--w:72.5%"></i><b>2.9 s</b></button><button type="button" aria-pressed="true" data-round="2"><span>第二轮</span><i style="--w:55.00000000000001%"></i><b>2.2 s</b></button><button type="button" aria-pressed="false" data-round="3"><span>第三轮</span><i style="--w:65.0%"></i><b>2.6 s</b></button></div>
+  <p class="outcome" role="status">第二轮命中了浏览器缓存。2.2 秒来自热启动，无法与冷启动基线直接比较。</p></div>
+    </div></section>
+    <section id="guide" class="wrap guide"><div><h2>让结果可以复测</h2><p>展开查看具体做法。</p></div>
+      <div class="steps"><details><summary><span>01</span>先约定什么算达标<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></summary><p>使用同一个页面、设备、网络、缓存策略和测量工具。这里每轮进行五次冷启动，取中位数，最多三轮。</p></details>
+<details><summary><span>02</span>第一轮，检查收益和副作用<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></summary><p>压缩首图后测得 2.9 秒，比基线快 0.6 秒。检查画质、布局和主要操作，确认没有功能退化。</p></details>
+<details><summary><span>03</span>第二轮，识别条件变化<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></summary><p>样本命中缓存。保留原始数据并记录偏差，恢复原来的冷启动条件后再测。</p></details>
+<details><summary><span>04</span>第三轮，报告差距并停止<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></summary><p>调整首图的加载优先级后测得 2.6 秒。有效改善为 0.9 秒，距离目标还差 0.1 秒。三轮已用完，报告未达标。</p></details></div>
+    </section><section class="wrap snippet" aria-labelledby="sample"><div><h2 id="sample">在编程助手中试用</h2><p>安装 DevProof 后，复制示例并替换为你的项目情况。</p></div>
+ <div class="command"><div class="cmdbar"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM7 9l3 3-3 3M13 15h4"/></svg> PROMPT</span><button type="button" class="btn  copy" data-copy="request"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h12v13H8zM15 5V3H3v13h2"/></svg><span>复制示例</span></button></div>
+ <code id="request">$devproof 把首页 LCP 从 3.5 秒降到 2.5 秒，最多三轮。固定测试环境，对比每轮样本，检查功能回归，达到目标或用完轮次就停止。</code></div></section></main>
+  <footer><div class="wrap"><a class="brand" href="index.html" aria-label="DevProof 首页"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 36" fill="none" aria-hidden="true"><path fill="#215BFF" d="M2 1h16a17 17 0 1 1 0 34H2z"/><path fill="#91B6FF" d="M2 1h16L2 19z"/><path d="m10 19 5.4 5.4L27 11.6" stroke="white" stroke-width="4.1" stroke-linejoin="round"/></svg>DevProof</a><p class="footer-meta">v9.0.0 · Engineering Assurance</p><a href="history.html">版本演进</a><a href="https://github.com/fxbin/virtual-intelligent-dev-team/blob/main/LICENSE">MIT License</a><a href="https://github.com/fxbin/virtual-intelligent-dev-team">GitHub <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div></footer>
+  <div class="notice" role="status"></div>
+</body>
+</html>

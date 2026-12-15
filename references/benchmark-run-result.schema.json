@@ -1,0 +1,476 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:skill-hub:devproof:benchmark-run-result.schema",
+  "title": "DevProof Benchmark Run Result",
+  "type": "object",
+  "required": [
+    "summary",
+    "eval_run"
+  ],
+  "properties": {
+    "generated_at": {
+      "type": "string"
+    },
+    "skill_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "test_run": {
+      "$ref": "#/$defs/command_run"
+    },
+    "validator_run": {
+      "$ref": "#/$defs/command_run"
+    },
+    "eval_run": {
+      "$ref": "#/$defs/eval_run"
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "diff": {
+      "type": "object"
+    },
+    "json_report": {
+      "type": "string"
+    },
+    "markdown_report": {
+      "type": "string"
+    },
+    "measurement": {
+      "$ref": "#/$defs/measurement"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "string_array": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "command_run": {
+      "type": "object",
+      "required": [
+        "passed",
+        "stdout",
+        "stderr",
+        "returncode"
+      ],
+      "properties": {
+        "command": {
+          "$ref": "#/$defs/string_array"
+        },
+        "cwd": {
+          "type": "string"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "stdout": {
+          "type": "string"
+        },
+        "stderr": {
+          "type": "string"
+        },
+        "returncode": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "summary_failure": {
+      "type": "object",
+      "required": [
+        "id",
+        "prompt",
+        "failures"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "failures": {
+          "$ref": "#/$defs/string_array"
+        }
+      },
+      "additionalProperties": false
+    },
+    "summary_counter": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "overall_passed"
+      ],
+      "properties": {
+        "tests_passed": {
+          "type": "boolean"
+        },
+        "validator_passed": {
+          "type": "boolean"
+        },
+        "evals_passed": {
+          "type": "boolean"
+        },
+        "automated_evals_passed": {
+          "type": "boolean"
+        },
+        "manual_review_required": {
+          "type": "boolean"
+        },
+        "manual_eval_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "overall_passed": {
+          "type": "boolean"
+        },
+        "lead_distribution": {
+          "$ref": "#/$defs/summary_counter"
+        },
+        "assistant_distribution": {
+          "$ref": "#/$defs/summary_counter"
+        },
+        "eval_failures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/summary_failure"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "eval_case": {
+      "type": "object",
+      "required": [
+        "id",
+        "prompt",
+        "passed",
+        "failures"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "tags": {
+          "$ref": "#/$defs/string_array"
+        },
+        "runner": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "failed",
+            "manual"
+          ]
+        },
+        "runtime_dependent": {
+          "type": "boolean"
+        },
+        "lead_agent": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "assistant_agents": {
+          "$ref": "#/$defs/string_array"
+        },
+        "response_pack_preview": {
+          "type": "string"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "failures": {
+          "$ref": "#/$defs/string_array"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "const": "manual"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "runner",
+              "runtime_dependent"
+            ],
+            "properties": {
+              "runner": {
+                "const": "manual"
+              },
+              "runtime_dependent": {
+                "const": true
+              },
+              "passed": {
+                "const": false
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "runtime_dependent": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "const": "passed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "passed": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "const": "failed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "passed": {
+                "const": false
+              }
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "category_breakdown_item": {
+      "type": "object",
+      "required": [
+        "category",
+        "passed",
+        "total"
+      ],
+      "properties": {
+        "category": {
+          "type": "string"
+        },
+        "passed": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer"
+        },
+        "automated_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "manual": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pass_rate": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "eval_run": {
+      "type": "object",
+      "required": [
+        "passed",
+        "total"
+      ],
+      "properties": {
+        "passed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "automated_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "manual": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/eval_case"
+          }
+        },
+        "category_breakdown": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/category_breakdown_item"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "measurement": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "contract",
+        "context",
+        "observation"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "measurement/v1"
+        },
+        "contract": {
+          "type": "object",
+          "required": [
+            "metric_id",
+            "user_outcome",
+            "unit",
+            "direction",
+            "kind",
+            "min_improvement",
+            "min_samples"
+          ],
+          "properties": {
+            "metric_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "user_outcome": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1
+            },
+            "direction": {
+              "enum": [
+                "minimize",
+                "maximize"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "user",
+                "proxy"
+              ]
+            },
+            "min_improvement": {
+              "type": "number",
+              "minimum": 0
+            },
+            "min_samples": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "calibration_evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "context": {
+          "type": "object",
+          "required": [
+            "scenario",
+            "environment",
+            "harness",
+            "aggregation"
+          ],
+          "properties": {
+            "scenario": {
+              "type": "string",
+              "minLength": 1
+            },
+            "environment": {
+              "type": "string",
+              "minLength": 1
+            },
+            "harness": {
+              "type": "string",
+              "minLength": 1
+            },
+            "aggregation": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "observation": {
+          "type": "object",
+          "required": [
+            "value",
+            "sample_count",
+            "stable",
+            "evidence_refs"
+          ],
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "sample_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "stable": {
+              "type": "boolean"
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

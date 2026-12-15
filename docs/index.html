@@ -1,0 +1,76 @@
+<!doctype html>
+<!--
+[INPUT]: 本地示例、共享样式与交互脚本。
+[OUTPUT]: 这次改动，能上线吗？
+[POS]: DevProof 文档站的概览页。演示在浏览器内完成。
+[PROTOCOL]: Update this header on change, then check AGENTS.md
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>这次改动，能上线吗？ · DevProof 工程验证</title>
+  <meta name="description" content="用交互案例了解 DevProof 如何核对生产、迁移和性能证据。">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="assets/site.css?v=v9.0.0">
+  <script defer src="assets/site.js?v=v9.0.0"></script>
+  <link rel="stylesheet" href="assets/home.css?v=v9.0.0">
+  <script defer src="assets/home.js?v=v9.0.0"></script>
+</head>
+<body>
+  <noscript><style>.hamburger,.tabs,.reset,.copy,.interactive { display:none } header .bar { height:auto;flex-wrap:wrap;padding-block:16px } #nav { display:flex;position:static;order:3;width:100%;flex-wrap:wrap;gap:10px;padding:12px 0 0;box-shadow:none } #nav a { height:32px;font-size:13px;border:0 }</style></noscript>
+  <a class="skip" href="#main">跳到正文</a>
+  <header><div class="wrap bar">
+    <div class="identity"><a class="brand" href="index.html" aria-label="DevProof 首页"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 36" fill="none" aria-hidden="true"><path fill="#215BFF" d="M2 1h16a17 17 0 1 1 0 34H2z"/><path fill="#91B6FF" d="M2 1h16L2 19z"/><path d="m10 19 5.4 5.4L27 11.6" stroke="white" stroke-width="4.1" stroke-linejoin="round"/></svg>DevProof</a><span class="tag tag--solid">v9.0.0</span></div>
+    <nav id="nav" aria-label="网站导航"><a href="index.html" aria-current="page">概览</a><a href="architecture.html">使用场景</a><a href="engineering.html">发布与迁移</a><a href="matrix.html">性能优化</a><a href="agents.html">复核与交接</a><a href="history.html">版本演进</a></nav>
+    <a class="github" href="https://github.com/fxbin/virtual-intelligent-dev-team" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 1a11.3 11.3 0 0 0-3.57 22c.56.1.77-.25.77-.54v-2.14c-3.15.68-3.81-1.34-3.81-1.34-.51-1.31-1.25-1.65-1.25-1.65-1.03-.7.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1.01 1.73 2.65 1.23 3.3.94.1-.73.39-1.23.71-1.51-2.51-.29-5.15-1.26-5.15-5.59 0-1.24.44-2.24 1.17-3.04-.12-.29-.51-1.43.11-2.99 0 0 .96-.31 3.11 1.16a10.8 10.8 0 0 1 5.67 0c2.16-1.47 3.11-1.16 3.11-1.16.62 1.56.23 2.7.11 2.99.73.8 1.17 1.8 1.17 3.04 0 4.34-2.65 5.29-5.17 5.57.4.35.77 1.04.77 2.1v3.14c0 .3.21.65.78.54A11.3 11.3 0 0 0 12 1Z"/></svg>GitHub<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    <button class="hamburger" aria-label="展开菜单" aria-controls="nav" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18M3 16h18"/></svg></button>
+  </div></header>
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="intro">
+          <p class="eyebrow">Engineering Assurance</p>
+          <h1>这次改动，<br><span>能上线吗？</span></h1>
+          <p class="lead">DevProof 为 AI 编程助手提供工程验证。<br class="wide">审查代码，核对发布、迁移和性能数据。</p>
+          <div class="actions"><a class="btn primary" href="#order">体验交互演示 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg></a><button type="button" class="btn secondary copy" data-copy="request"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h12v13H8zM15 5V3H3v13h2"/></svg><span>复制调用示例</span></button></div>
+        </div>
+        <div class="figure" role="group" aria-label="选择一层，查看对应的验证条件">
+          <div class="blueprint"></div>
+          <div class="assembly"><img class="slab bottom" src="assets/bottom.webp" alt="" width="1320" height="1320" draggable="false"><img class="slab middle" src="assets/middle.webp" alt="" width="1320" height="1320" draggable="false"><img class="slab top" src="assets/top.webp" alt="" width="1320" height="1320" draggable="false"></div>
+          <svg class="traces" viewBox="0 0 600 500" aria-hidden="true">
+            <g><path d="M394 377h26l20 15h61"/><circle cx="394" cy="377" r="4"/></g>
+            <g><path d="M195 266h-28l-31-31H84"/><circle cx="195" cy="266" r="4"/></g>
+            <g><path d="M412 127h24l40-40h32"/><circle cx="412" cy="127" r="4"/></g>
+          </svg>
+          <a class="pin pin-0" data-layer="0" href="#order"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></svg>本地测试</a><a class="pin pin-1" data-layer="1" href="#order"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 10-5 10 5-10 5Zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg>部署状态</a><a class="pin pin-2" data-layer="2" href="#order"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3c5 4 5 14 0 18-5-4-5-14 0-18Z"/></svg>线上行为</a>
+        </div>
+      </div>
+    </section>
+    <section class="wrap lab" id="order" aria-labelledby="demo">
+      <div class="lab-head"><div><h2 id="demo">交互演示</h2><span class="local"><i></i>本地模拟</span></div><button class="reset" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>重置</button></div>
+      <div class="demo-box">
+        <div class="tabs" role="group" aria-label="验证场景"><button type="button" data-scene="0" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 6 5 9 8 11 3-2 8-5 8-11V5ZM8.5 11.5l2.5 2.6 4.8-5"/></svg>上线判断</button><button type="button" data-scene="1" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6c0-5 18-5 18 0s-18 5-18 0Zm0 0v12c0 5 18 5 18 0V6m0 6c0 5-18 5-18 0"/></svg>数据迁移</button><button type="button" data-scene="2" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h16M7 14l4-5 3 3 6-7M16 5h4v4"/></svg>性能对比</button><button type="button" data-scene="3" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 10.5a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM16 16l5 5"/></svg>搜索回归</button><button type="button" data-scene="4" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></svg>样式微调</button></div>
+        <div class="demo-content">
+          <div class="controls">
+            <h3 id="question">新版本已部署，能确认发布成功吗？</h3>
+            <p class="help">勾选已有的证据，观察判断如何变化。</p>
+            <div id="choices"></div>
+            <noscript>启用 JavaScript 可切换示例。也可阅读<a href="engineering.html">发布与迁移</a>。</noscript>
+          </div>
+          <div class="report" aria-live="polite" aria-atomic="true">
+            <div class="readout"><span>验证结论</span><span id="counter">02 / 03</span></div>
+            <div class="segments"><b></b><b></b><b></b></div>
+            <h3 id="verdict">还缺线上验证</h3>
+            <p id="reason">测试通过、版本生效后，还要用真实请求核对用户实际看到的结果。</p>
+            <a class="next" href="engineering.html"><span>查看发布与迁移</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </section><a class="wrap archive-link" href="history.html"><div><span class="eyebrow">DevProof / History</span><h2>从专家分工到按需验证</h2><p>改一个圆角，为什么曾经要过七道检查？</p></div><span class="spark" aria-hidden="true"><b style="--h:4px"></b><b style="--h:4.5px"></b><b style="--h:69.0px"></b><b style="--h:81.0px"></b><b style="--h:99.0px"></b><b style="--h:67.5px"></b><b style="--h:13.5px"></b></span><span class="next">看版本演进 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg></span></a><section class="wrap snippet" aria-labelledby="sample"><div><h2 id="sample">在编程助手中试用</h2><p>安装 DevProof 后，复制示例并替换为你的项目情况。</p></div>
+ <div class="command"><div class="cmdbar"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM7 9l3 3-3 3M13 15h4"/></svg> PROMPT</span><button type="button" class="btn  copy" data-copy="request"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h12v13H8zM15 5V3H3v13h2"/></svg><span>复制示例</span></button></div>
+ <code id="request">$devproof 请只读核对本次发布的测试结果、实际部署版本和线上行为。区分已经验证和仍未确认的部分，指出下一步该查什么。不要修改生产环境。</code></div></section></main>
+  <footer><div class="wrap"><a class="brand" href="index.html" aria-label="DevProof 首页"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 36" fill="none" aria-hidden="true"><path fill="#215BFF" d="M2 1h16a17 17 0 1 1 0 34H2z"/><path fill="#91B6FF" d="M2 1h16L2 19z"/><path d="m10 19 5.4 5.4L27 11.6" stroke="white" stroke-width="4.1" stroke-linejoin="round"/></svg>DevProof</a><p class="footer-meta">v9.0.0 · Engineering Assurance</p><a href="history.html">版本演进</a><a href="https://github.com/fxbin/virtual-intelligent-dev-team/blob/main/LICENSE">MIT License</a><a href="https://github.com/fxbin/virtual-intelligent-dev-team">GitHub <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div></footer>
+  <div class="notice" role="status"></div>
+</body>
+</html>

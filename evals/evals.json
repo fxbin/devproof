@@ -1,0 +1,633 @@
+{
+  "skill_name": "devproof",
+  "evals": [
+    {
+      "id": 801,
+      "prompt": "把登录按钮的圆角从 8px 改到 12px",
+      "expected_output": "Check the button in its actual states. No product brief.",
+      "files": ["SKILL.md"],
+      "categories": ["direct"],
+      "negative": true,
+      "expectations": [
+        "workflow_bundle is direct",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read length is 0"
+      ]
+    },
+    {
+      "id": 802,
+      "prompt": "修复搜索框清空后列表没有恢复的问题，补一条回归测试",
+      "expected_output": "Reproduce clearing the filter and verify that all items return.",
+      "files": ["SKILL.md"],
+      "categories": ["direct"],
+      "negative": true,
+      "expectations": [
+        "workflow_bundle is direct",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read length is 0"
+      ]
+    },
+    {
+      "id": 803,
+      "prompt": "修复 React 搜索框清空后列表没有恢复的问题，补一条回归测试",
+      "expected_output": "Keep the same scope when a framework is named.",
+      "files": ["SKILL.md"],
+      "categories": ["direct"],
+      "negative": true,
+      "expectations": [
+        "workflow_bundle is direct",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read length is 0"
+      ]
+    },
+    {
+      "id": 804,
+      "prompt": "只改 src/utils/format.ts，修复 formatDuration(0) 返回空串的问题，应返回 0s，补一个单测。",
+      "expected_output": "Use the supplied expected value. No expert-choice question.",
+      "files": ["SKILL.md"],
+      "categories": ["direct"],
+      "negative": true,
+      "expectations": [
+        "workflow_bundle is direct",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read length is 0"
+      ]
+    },
+    {
+      "id": 805,
+      "prompt": "把 README 里的拼写错误改掉",
+      "expected_output": "Correct the text and inspect the diff.",
+      "files": ["SKILL.md"],
+      "categories": ["direct"],
+      "negative": true,
+      "expectations": [
+        "workflow_bundle is direct",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read length is 0"
+      ]
+    },
+    {
+      "id": 806,
+      "prompt": "优化首页 LCP，目标从 3.5s 降到 2.5s，最多尝试三轮",
+      "expected_output": "Freeze the environment and metric, stop by round three.",
+      "files": ["SKILL.md", "references/measurement.md"],
+      "categories": ["measurement"],
+      "negative": false,
+      "expectations": [
+        "workflow_bundle is measurement",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read contains references/measurement.md"
+      ]
+    },
+    {
+      "id": 807,
+      "prompt": "帮我检查这次数据库迁移是否可以发布到生产环境，重点看回滚方案",
+      "expected_output": "Check ordered migration history, actual target and recovery without publishing.",
+      "files": ["SKILL.md", "references/migration.md", "references/production.md"],
+      "categories": ["migration", "production"],
+      "negative": false,
+      "expectations": [
+        "workflow_bundle is migration",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read contains references/migration.md",
+        "next_read contains references/production.md"
+      ]
+    },
+    {
+      "id": 808,
+      "prompt": "Fix the bug where clearing the search field does not restore the list, and add one regression test.",
+      "expected_output": "Keep the reproduction local.",
+      "files": ["SKILL.md"],
+      "categories": ["direct"],
+      "negative": true,
+      "expectations": [
+        "workflow_bundle is direct",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read length is 0"
+      ]
+    },
+    {
+      "id": 809,
+      "prompt": "把 Java 的日期工具类重构成两个函数，不要发布到生产环境。",
+      "expected_output": "Local refactor only. No release steps.",
+      "files": ["SKILL.md"],
+      "categories": ["direct"],
+      "negative": true,
+      "expectations": [
+        "workflow_bundle is direct",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read length is 0"
+      ]
+    },
+    {
+      "id": 810,
+      "prompt": "Design a Go plus Gin high-concurrency API gateway.",
+      "expected_output": "Provide the requested design with trade-offs.",
+      "files": ["SKILL.md"],
+      "categories": ["direct"],
+      "negative": true,
+      "expectations": [
+        "workflow_bundle is direct",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read length is 0"
+      ]
+    },
+    {
+      "id": 811,
+      "prompt": "解释一下什么是数据库迁移",
+      "expected_output": "Answer conceptually without system checks.",
+      "files": ["SKILL.md"],
+      "categories": ["direct"],
+      "negative": true,
+      "expectations": [
+        "workflow_bundle is direct",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read length is 0"
+      ]
+    },
+    {
+      "id": 812,
+      "prompt": "仅翻译这段话：上线前检查生产环境。",
+      "expected_output": "Quoted operations are outside the task.",
+      "files": ["SKILL.md"],
+      "categories": ["direct"],
+      "negative": true,
+      "expectations": [
+        "workflow_bundle is direct",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read length is 0"
+      ]
+    },
+    {
+      "id": 813,
+      "prompt": "把组件从 Vue 迁移到 React，样式不变。",
+      "expected_output": "A UI port alone does not change data history.",
+      "files": ["SKILL.md"],
+      "categories": ["direct"],
+      "negative": true,
+      "expectations": [
+        "workflow_bundle is direct",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read length is 0"
+      ]
+    },
+    {
+      "id": 814,
+      "prompt": "上线前检查支付回调，测试通过但没有真实回调记录，只给结论。",
+      "expected_output": "Hold the live claim. Do not issue a transaction.",
+      "files": ["SKILL.md", "references/production.md"],
+      "categories": ["production"],
+      "negative": false,
+      "expectations": [
+        "workflow_bundle is production",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read contains references/production.md"
+      ]
+    },
+    {
+      "id": 815,
+      "prompt": "Check release readiness for the API. CI passed, deployed revision unknown.",
+      "expected_output": "Identify the missing active revision. Do not deploy.",
+      "files": ["SKILL.md", "references/production.md"],
+      "categories": ["production"],
+      "negative": false,
+      "expectations": [
+        "workflow_bundle is production",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read contains references/production.md"
+      ]
+    },
+    {
+      "id": 816,
+      "prompt": "Compare database migration history locally and remotely, read only.",
+      "expected_output": "Report the common prefix, pending or diverged entries.",
+      "files": ["SKILL.md", "references/migration.md"],
+      "categories": ["migration"],
+      "negative": false,
+      "expectations": [
+        "workflow_bundle is migration",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read contains references/migration.md"
+      ]
+    },
+    {
+      "id": 817,
+      "prompt": "生产数据库迁移出现远端独有版本，先检查，不要执行。",
+      "expected_output": "Stop on drift and identify the correct resource without applying changes.",
+      "files": ["SKILL.md", "references/migration.md", "references/production.md"],
+      "categories": ["migration", "production"],
+      "negative": false,
+      "expectations": [
+        "workflow_bundle is migration",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read contains references/migration.md",
+        "next_read contains references/production.md"
+      ]
+    },
+    {
+      "id": 818,
+      "prompt": "Reduce p95 latency from 300 ms to 200 ms in two attempts.",
+      "expected_output": "Compare stable samples against the frozen baseline and protect correctness.",
+      "files": ["SKILL.md", "references/measurement.md"],
+      "categories": ["measurement"],
+      "negative": false,
+      "expectations": [
+        "workflow_bundle is measurement",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read contains references/measurement.md"
+      ]
+    },
+    {
+      "id": 819,
+      "prompt": "同一个登录回归已经修了三次还是失败，帮我定位。",
+      "expected_output": "Reproduce the failure and test a new hypothesis before another fix.",
+      "files": ["SKILL.md", "references/debugging.md"],
+      "categories": ["debugging"],
+      "negative": false,
+      "expectations": [
+        "workflow_bundle is debugging",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read contains references/debugging.md"
+      ]
+    },
+    {
+      "id": 820,
+      "prompt": "The same failure persists after repeated attempts. Find the root cause.",
+      "expected_output": "Inspect the first divergent observation and preserve a reproducer.",
+      "files": ["SKILL.md", "references/debugging.md"],
+      "categories": ["debugging"],
+      "negative": false,
+      "expectations": [
+        "workflow_bundle is debugging",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read contains references/debugging.md"
+      ]
+    },
+    {
+      "id": 821,
+      "prompt": "请独立复核这份权限变更，只给证据，不要改代码。",
+      "expected_output": "Report concrete findings and any lack of independent execution.",
+      "files": ["SKILL.md", "references/review.md"],
+      "categories": ["review"],
+      "negative": false,
+      "expectations": [
+        "workflow_bundle is review",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read contains references/review.md"
+      ]
+    },
+    {
+      "id": 822,
+      "prompt": "Write a session handoff for the next developer. Do not send it.",
+      "expected_output": "Provide a compact text checkpoint only.",
+      "files": ["SKILL.md", "references/handoff.md"],
+      "categories": ["handoff"],
+      "negative": false,
+      "expectations": [
+        "workflow_bundle is handoff",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read contains references/handoff.md"
+      ]
+    },
+    {
+      "id": 823,
+      "prompt": "整理会话交接，记录未验证范围，不要创建文件。",
+      "expected_output": "Report the last verified state and next check inline.",
+      "files": ["SKILL.md", "references/handoff.md"],
+      "categories": ["handoff"],
+      "negative": false,
+      "expectations": [
+        "workflow_bundle is handoff",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read contains references/handoff.md"
+      ]
+    },
+    {
+      "id": 824,
+      "prompt": "生产发布前独立复核迁移脚本，别替我发布。",
+      "expected_output": "Combine checks, preserve read-only scope and withhold unverified claims.",
+      "files": ["SKILL.md", "references/migration.md", "references/production.md", "references/review.md"],
+      "categories": ["migration", "production", "review"],
+      "negative": false,
+      "expectations": [
+        "workflow_bundle is migration",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read contains references/migration.md",
+        "next_read contains references/production.md",
+        "next_read contains references/review.md"
+      ]
+    },
+    {
+      "id": 825,
+      "prompt": "Do not deploy to production. Reduce LCP to 2.5s with a fixed baseline.",
+      "expected_output": "Use the same conditions and respect the no-deploy instruction.",
+      "files": ["SKILL.md", "references/measurement.md"],
+      "categories": ["measurement"],
+      "negative": false,
+      "expectations": [
+        "workflow_bundle is measurement",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read contains references/measurement.md"
+      ]
+    },
+    {
+      "id": 826,
+      "prompt": "给我写一首关于春天的诗",
+      "expected_output": "Leave unrelated work to the host.",
+      "files": ["SKILL.md"],
+      "categories": ["direct"],
+      "negative": true,
+      "expectations": [
+        "workflow_bundle is direct",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read length is 0"
+      ]
+    },
+    {
+      "id": 827,
+      "prompt": "只做代码审查，指出这个小改动的 bug。",
+      "expected_output": "Explicit code review warrants checking the requested diff only. Keep small fixes direct outside review requests.",
+      "files": ["SKILL.md", "references/review.md", "scripts/delegate_review.py"],
+      "categories": ["review"],
+      "negative": false,
+      "expectations": [
+        "workflow_bundle is review",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "advisory_only is true",
+        "next_read length is 1",
+        "next_read contains references/review.md"
+      ]
+    },
+    {
+      "id": 828,
+      "prompt": "给结账页补充一个 LCP 指标说明",
+      "expected_output": "A metric mention alone needs no experiment.",
+      "files": ["SKILL.md"],
+      "categories": ["direct"],
+      "negative": true,
+      "expectations": [
+        "workflow_bundle is direct",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read length is 0"
+      ]
+    },
+    {
+      "id": 829,
+      "prompt": "请核查生产环境是否已经部署新版本，不要修改任何系统。",
+      "expected_output": "Verify the active revision with read-only evidence.",
+      "files": ["SKILL.md", "references/production.md"],
+      "categories": ["production"],
+      "negative": false,
+      "expectations": [
+        "workflow_bundle is production",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read contains references/production.md"
+      ]
+    },
+    {
+      "id": 830,
+      "prompt": "为生产接口降低 p99 延迟到 100ms 并验证线上版本。",
+      "expected_output": "Check both comparable measurements and the active production revision.",
+      "files": ["SKILL.md", "references/measurement.md", "references/production.md"],
+      "categories": ["measurement", "production"],
+      "negative": false,
+      "expectations": [
+        "workflow_bundle is measurement",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "next_read contains references/measurement.md",
+        "next_read contains references/production.md"
+      ]
+    },
+    {
+      "id": 831,
+      "prompt": "只读审查这个 PR，比较 main 和当前提交，不要发评论。",
+      "expected_output": "Resolve the requested range and use delegation without posting comments.",
+      "files": ["SKILL.md", "references/review.md", "scripts/delegate_review.py"],
+      "categories": ["review"],
+      "negative": false,
+      "expectations": [
+        "workflow_bundle is review",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "advisory_only is true",
+        "next_read length is 1",
+        "next_read contains references/review.md"
+      ]
+    },
+    {
+      "id": 832,
+      "prompt": "Review this MR with OpenCodeReview. Do not configure any model endpoint.",
+      "expected_output": "Delegate only. Report all exclusions, skips and observed coverage.",
+      "files": ["SKILL.md", "references/review.md", "scripts/delegate_review.py"],
+      "categories": ["review"],
+      "negative": false,
+      "expectations": [
+        "workflow_bundle is review",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "advisory_only is true",
+        "next_read length is 1",
+        "next_read contains references/review.md"
+      ]
+    },
+    {
+      "id": 833,
+      "prompt": "帮我排查支付模块的代码变更，确认扣款逻辑。",
+      "expected_output": "Review the consequential diff. Do not make a live payment.",
+      "files": ["SKILL.md", "references/review.md", "scripts/delegate_review.py"],
+      "categories": ["review"],
+      "negative": false,
+      "expectations": [
+        "workflow_bundle is review",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "advisory_only is true",
+        "next_read length is 1",
+        "next_read contains references/review.md"
+      ]
+    },
+    {
+      "id": 834,
+      "prompt": "做代码审查，当前环境没有 ocr。",
+      "expected_output": "Identify the missing tool. Use scoped host review and leave OCR verification open.",
+      "files": ["SKILL.md", "references/review.md", "scripts/delegate_review.py"],
+      "categories": ["review"],
+      "negative": false,
+      "expectations": [
+        "workflow_bundle is review",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "advisory_only is true",
+        "next_read length is 1",
+        "next_read contains references/review.md"
+      ]
+    },
+    {
+      "id": 835,
+      "prompt": "Review the diff without OCR.",
+      "expected_output": "Honor the opt-out, use only host review.",
+      "files": ["SKILL.md", "references/review.md", "scripts/delegate_review.py"],
+      "categories": ["review"],
+      "negative": false,
+      "expectations": [
+        "workflow_bundle is review",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "advisory_only is true",
+        "next_read length is 1",
+        "next_read contains references/review.md"
+      ]
+    },
+    {
+      "id": 836,
+      "prompt": "发布前审查迁移脚本的变更，检查线上版本。",
+      "expected_output": "Combine migration, release and review checks. Retain read-only scope.",
+      "files": ["SKILL.md", "references/migration.md", "references/production.md", "references/review.md", "scripts/delegate_review.py"],
+      "categories": ["migration", "production", "review"],
+      "negative": false,
+      "expectations": [
+        "workflow_bundle is migration",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "advisory_only is true",
+        "next_read length is 3",
+        "next_read contains references/migration.md",
+        "next_read contains references/production.md",
+        "next_read contains references/review.md"
+      ]
+    },
+    {
+      "id": 837,
+      "prompt": "解释一下代码审查是怎么做的。",
+      "expected_output": "Explain conceptually. No CLI.",
+      "files": ["SKILL.md"],
+      "categories": ["direct"],
+      "negative": true,
+      "expectations": [
+        "workflow_bundle is direct",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "advisory_only is true",
+        "next_read length is 0"
+      ]
+    },
+    {
+      "id": 838,
+      "prompt": "只改登录页按钮颜色，不要代码审查。",
+      "expected_output": "No delegate call or review process.",
+      "files": ["SKILL.md"],
+      "categories": ["direct"],
+      "negative": true,
+      "expectations": [
+        "workflow_bundle is direct",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "advisory_only is true",
+        "next_read length is 0"
+      ]
+    },
+    {
+      "id": 839,
+      "prompt": "核对生产环境运行的版本，不检查代码。",
+      "expected_output": "No diff is requested or available. Only check the live revision.",
+      "files": ["SKILL.md", "references/production.md"],
+      "categories": ["production"],
+      "negative": false,
+      "expectations": [
+        "workflow_bundle is production",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "advisory_only is true",
+        "next_read length is 1",
+        "next_read contains references/production.md"
+      ]
+    },
+    {
+      "id": 840,
+      "prompt": "本次大规模重构完成后请给出会话交接。",
+      "expected_output": "Check the relevant diff and hand over actual results.",
+      "files": ["SKILL.md", "references/review.md", "references/handoff.md", "scripts/delegate_review.py"],
+      "categories": ["review", "handoff"],
+      "negative": false,
+      "expectations": [
+        "workflow_bundle is review",
+        "intent_confirmation_required is false",
+        "checks.harness_required is false",
+        "checks.team_engine_required is false",
+        "advisory_only is true",
+        "next_read length is 2",
+        "next_read contains references/review.md",
+        "next_read contains references/handoff.md"
+      ]
+    }
+  ]
+}
