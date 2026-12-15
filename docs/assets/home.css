@@ -1,6 +1,6 @@
 /*
  * [INPUT]: site.css 色彩和排版变量、三层装置图。
- * [OUTPUT]: 定位首屏装置、图注和场景面板。
+ * [OUTPUT]: 定位首屏装置、图注、场景面板和工程原则。
  * [POS]: 首页独占，数据变化由 home.js 处理。
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
@@ -110,4 +110,20 @@
 .figure.changed .pin:not(.confirmed) { box-shadow:0 0 0 2px #ffba59 }
 @media(min-width:761px) and (max-width:820px) {
   .actions .btn { padding-inline:10px;font-size:13px }
+}
+
+/* --- 工程原则 --- */
+.principles { border-top:1px solid var(--line);padding-block:clamp(40px,5vw,72px) }
+.principles .eyebrow { justify-content:start;text-transform:none;line-height:1.65;letter-spacing:.04em }
+.principles h2 { margin:16px 0 32px;text-wrap:balance }
+.principle-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:5% }
+.principle-grid article { border-top:2px solid #bbcdfc;padding-top:20px }
+.principle-grid h3 { font-size:20px }
+.principle-grid p { color:var(--body);line-height:1.85;margin-top:10px }
+.principle-grid a { margin-top:14px }
+@media(max-width:760px) {
+  .principle-grid { grid-template-columns:1fr;gap:24px;font-size:15px }
+  .principles .eyebrow::before { display:none }
+  .principles h2 { font-size:23px }
+  .principle-grid h3 { font-size:18px }
 }

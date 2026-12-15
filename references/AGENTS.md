@@ -1,6 +1,7 @@
 # references/
 > L2 | Parent: ../AGENTS.md
 
+engineering-principles.md 指导方案取舍、消融实验与复杂度审查。
 production.md 区分本机、部署与真实请求证据。
 migration.md 说明如何核对历史和恢复能力。
 measurement.md 规定性能对照条件和停止依据。

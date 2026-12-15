@@ -1,7 +1,7 @@
 # devproof/
 > L2 | Parent: ../AGENTS.md
 
-SKILL.md 定义按风险取证的入口。普通开发遵循项目约定。
+SKILL.md 定义工程决策和按风险取证的入口。普通开发遵循项目约定。
 VERSION 是主仓、技能和文档站的版本来源。
 README.md 说明调用场景和本地验证。
 LICENSE 声明 MIT 许可。

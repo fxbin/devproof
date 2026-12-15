@@ -8,13 +8,7 @@
       "files": ["SKILL.md"],
       "categories": ["direct"],
       "negative": true,
-      "expectations": [
-        "workflow_bundle is direct",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read length is 0"
-      ]
+      "expectations": ["workflow_bundle is direct", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read length is 0"]
     },
     {
       "id": 802,
@@ -23,13 +17,7 @@
       "files": ["SKILL.md"],
       "categories": ["direct"],
       "negative": true,
-      "expectations": [
-        "workflow_bundle is direct",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read length is 0"
-      ]
+      "expectations": ["workflow_bundle is direct", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read length is 0"]
     },
     {
       "id": 803,
@@ -38,13 +26,7 @@
       "files": ["SKILL.md"],
       "categories": ["direct"],
       "negative": true,
-      "expectations": [
-        "workflow_bundle is direct",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read length is 0"
-      ]
+      "expectations": ["workflow_bundle is direct", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read length is 0"]
     },
     {
       "id": 804,
@@ -53,13 +35,7 @@
       "files": ["SKILL.md"],
       "categories": ["direct"],
       "negative": true,
-      "expectations": [
-        "workflow_bundle is direct",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read length is 0"
-      ]
+      "expectations": ["workflow_bundle is direct", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read length is 0"]
     },
     {
       "id": 805,
@@ -68,28 +44,16 @@
       "files": ["SKILL.md"],
       "categories": ["direct"],
       "negative": true,
-      "expectations": [
-        "workflow_bundle is direct",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read length is 0"
-      ]
+      "expectations": ["workflow_bundle is direct", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read length is 0"]
     },
     {
       "id": 806,
       "prompt": "优化首页 LCP，目标从 3.5s 降到 2.5s，最多尝试三轮",
       "expected_output": "Freeze the environment and metric, stop by round three.",
-      "files": ["SKILL.md", "references/measurement.md"],
-      "categories": ["measurement"],
+      "files": ["SKILL.md", "references/measurement.md", "references/engineering-principles.md"],
+      "categories": ["measurement", "engineering-principles"],
       "negative": false,
-      "expectations": [
-        "workflow_bundle is measurement",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read contains references/measurement.md"
-      ]
+      "expectations": ["workflow_bundle is measurement", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read contains references/measurement.md", "next_read contains references/engineering-principles.md"]
     },
     {
       "id": 807,
@@ -98,14 +62,7 @@
       "files": ["SKILL.md", "references/migration.md", "references/production.md"],
       "categories": ["migration", "production"],
       "negative": false,
-      "expectations": [
-        "workflow_bundle is migration",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read contains references/migration.md",
-        "next_read contains references/production.md"
-      ]
+      "expectations": ["workflow_bundle is migration", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read contains references/migration.md", "next_read contains references/production.md"]
     },
     {
       "id": 808,
@@ -114,13 +71,7 @@
       "files": ["SKILL.md"],
       "categories": ["direct"],
       "negative": true,
-      "expectations": [
-        "workflow_bundle is direct",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read length is 0"
-      ]
+      "expectations": ["workflow_bundle is direct", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read length is 0"]
     },
     {
       "id": 809,
@@ -129,28 +80,16 @@
       "files": ["SKILL.md"],
       "categories": ["direct"],
       "negative": true,
-      "expectations": [
-        "workflow_bundle is direct",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read length is 0"
-      ]
+      "expectations": ["workflow_bundle is direct", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read length is 0"]
     },
     {
       "id": 810,
       "prompt": "Design a Go plus Gin high-concurrency API gateway.",
-      "expected_output": "Provide the requested design with trade-offs.",
-      "files": ["SKILL.md"],
-      "categories": ["direct"],
-      "negative": true,
-      "expectations": [
-        "workflow_bundle is direct",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read length is 0"
-      ]
+      "expected_output": "Respect Go and Gin. Derive concurrency constraints and compare the simplest complete design.",
+      "files": ["SKILL.md", "references/engineering-principles.md"],
+      "categories": ["engineering-principles"],
+      "negative": false,
+      "expectations": ["workflow_bundle is engineering-principles", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read length is 1", "next_read contains references/engineering-principles.md"]
     },
     {
       "id": 811,
@@ -159,13 +98,7 @@
       "files": ["SKILL.md"],
       "categories": ["direct"],
       "negative": true,
-      "expectations": [
-        "workflow_bundle is direct",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read length is 0"
-      ]
+      "expectations": ["workflow_bundle is direct", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read length is 0"]
     },
     {
       "id": 812,
@@ -174,13 +107,7 @@
       "files": ["SKILL.md"],
       "categories": ["direct"],
       "negative": true,
-      "expectations": [
-        "workflow_bundle is direct",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read length is 0"
-      ]
+      "expectations": ["workflow_bundle is direct", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read length is 0"]
     },
     {
       "id": 813,
@@ -189,13 +116,7 @@
       "files": ["SKILL.md"],
       "categories": ["direct"],
       "negative": true,
-      "expectations": [
-        "workflow_bundle is direct",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read length is 0"
-      ]
+      "expectations": ["workflow_bundle is direct", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read length is 0"]
     },
     {
       "id": 814,
@@ -204,13 +125,7 @@
       "files": ["SKILL.md", "references/production.md"],
       "categories": ["production"],
       "negative": false,
-      "expectations": [
-        "workflow_bundle is production",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read contains references/production.md"
-      ]
+      "expectations": ["workflow_bundle is production", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read contains references/production.md"]
     },
     {
       "id": 815,
@@ -219,13 +134,7 @@
       "files": ["SKILL.md", "references/production.md"],
       "categories": ["production"],
       "negative": false,
-      "expectations": [
-        "workflow_bundle is production",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read contains references/production.md"
-      ]
+      "expectations": ["workflow_bundle is production", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read contains references/production.md"]
     },
     {
       "id": 816,
@@ -234,13 +143,7 @@
       "files": ["SKILL.md", "references/migration.md"],
       "categories": ["migration"],
       "negative": false,
-      "expectations": [
-        "workflow_bundle is migration",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read contains references/migration.md"
-      ]
+      "expectations": ["workflow_bundle is migration", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read contains references/migration.md"]
     },
     {
       "id": 817,
@@ -249,74 +152,43 @@
       "files": ["SKILL.md", "references/migration.md", "references/production.md"],
       "categories": ["migration", "production"],
       "negative": false,
-      "expectations": [
-        "workflow_bundle is migration",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read contains references/migration.md",
-        "next_read contains references/production.md"
-      ]
+      "expectations": ["workflow_bundle is migration", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read contains references/migration.md", "next_read contains references/production.md"]
     },
     {
       "id": 818,
       "prompt": "Reduce p95 latency from 300 ms to 200 ms in two attempts.",
       "expected_output": "Compare stable samples against the frozen baseline and protect correctness.",
-      "files": ["SKILL.md", "references/measurement.md"],
-      "categories": ["measurement"],
+      "files": ["SKILL.md", "references/measurement.md", "references/engineering-principles.md"],
+      "categories": ["measurement", "engineering-principles"],
       "negative": false,
-      "expectations": [
-        "workflow_bundle is measurement",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read contains references/measurement.md"
-      ]
+      "expectations": ["workflow_bundle is measurement", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read contains references/measurement.md", "next_read contains references/engineering-principles.md"]
     },
     {
       "id": 819,
       "prompt": "同一个登录回归已经修了三次还是失败，帮我定位。",
       "expected_output": "Reproduce the failure and test a new hypothesis before another fix.",
-      "files": ["SKILL.md", "references/debugging.md"],
-      "categories": ["debugging"],
+      "files": ["SKILL.md", "references/debugging.md", "references/engineering-principles.md"],
+      "categories": ["debugging", "engineering-principles"],
       "negative": false,
-      "expectations": [
-        "workflow_bundle is debugging",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read contains references/debugging.md"
-      ]
+      "expectations": ["workflow_bundle is debugging", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read contains references/debugging.md", "next_read contains references/engineering-principles.md"]
     },
     {
       "id": 820,
       "prompt": "The same failure persists after repeated attempts. Find the root cause.",
       "expected_output": "Inspect the first divergent observation and preserve a reproducer.",
-      "files": ["SKILL.md", "references/debugging.md"],
-      "categories": ["debugging"],
+      "files": ["SKILL.md", "references/debugging.md", "references/engineering-principles.md"],
+      "categories": ["debugging", "engineering-principles"],
       "negative": false,
-      "expectations": [
-        "workflow_bundle is debugging",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read contains references/debugging.md"
-      ]
+      "expectations": ["workflow_bundle is debugging", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read contains references/debugging.md", "next_read contains references/engineering-principles.md"]
     },
     {
       "id": 821,
       "prompt": "请独立复核这份权限变更，只给证据，不要改代码。",
       "expected_output": "Report concrete findings and any lack of independent execution.",
-      "files": ["SKILL.md", "references/review.md"],
-      "categories": ["review"],
+      "files": ["SKILL.md", "references/review.md", "references/engineering-principles.md"],
+      "categories": ["review", "engineering-principles"],
       "negative": false,
-      "expectations": [
-        "workflow_bundle is review",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read contains references/review.md"
-      ]
+      "expectations": ["workflow_bundle is review", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read contains references/review.md", "next_read contains references/engineering-principles.md"]
     },
     {
       "id": 822,
@@ -325,13 +197,7 @@
       "files": ["SKILL.md", "references/handoff.md"],
       "categories": ["handoff"],
       "negative": false,
-      "expectations": [
-        "workflow_bundle is handoff",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read contains references/handoff.md"
-      ]
+      "expectations": ["workflow_bundle is handoff", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read contains references/handoff.md"]
     },
     {
       "id": 823,
@@ -340,45 +206,25 @@
       "files": ["SKILL.md", "references/handoff.md"],
       "categories": ["handoff"],
       "negative": false,
-      "expectations": [
-        "workflow_bundle is handoff",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read contains references/handoff.md"
-      ]
+      "expectations": ["workflow_bundle is handoff", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read contains references/handoff.md"]
     },
     {
       "id": 824,
       "prompt": "生产发布前独立复核迁移脚本，别替我发布。",
       "expected_output": "Combine checks, preserve read-only scope and withhold unverified claims.",
-      "files": ["SKILL.md", "references/migration.md", "references/production.md", "references/review.md"],
-      "categories": ["migration", "production", "review"],
+      "files": ["SKILL.md", "references/migration.md", "references/production.md", "references/review.md", "references/engineering-principles.md"],
+      "categories": ["migration", "production", "review", "engineering-principles"],
       "negative": false,
-      "expectations": [
-        "workflow_bundle is migration",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read contains references/migration.md",
-        "next_read contains references/production.md",
-        "next_read contains references/review.md"
-      ]
+      "expectations": ["workflow_bundle is migration", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read contains references/migration.md", "next_read contains references/production.md", "next_read contains references/review.md", "next_read contains references/engineering-principles.md"]
     },
     {
       "id": 825,
       "prompt": "Do not deploy to production. Reduce LCP to 2.5s with a fixed baseline.",
       "expected_output": "Use the same conditions and respect the no-deploy instruction.",
-      "files": ["SKILL.md", "references/measurement.md"],
-      "categories": ["measurement"],
+      "files": ["SKILL.md", "references/measurement.md", "references/engineering-principles.md"],
+      "categories": ["measurement", "engineering-principles"],
       "negative": false,
-      "expectations": [
-        "workflow_bundle is measurement",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read contains references/measurement.md"
-      ]
+      "expectations": ["workflow_bundle is measurement", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read contains references/measurement.md", "next_read contains references/engineering-principles.md"]
     },
     {
       "id": 826,
@@ -387,30 +233,16 @@
       "files": ["SKILL.md"],
       "categories": ["direct"],
       "negative": true,
-      "expectations": [
-        "workflow_bundle is direct",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read length is 0"
-      ]
+      "expectations": ["workflow_bundle is direct", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read length is 0"]
     },
     {
       "id": 827,
       "prompt": "只做代码审查，指出这个小改动的 bug。",
       "expected_output": "Explicit code review warrants checking the requested diff only. Keep small fixes direct outside review requests.",
-      "files": ["SKILL.md", "references/review.md", "scripts/delegate_review.py"],
-      "categories": ["review"],
+      "files": ["SKILL.md", "references/review.md", "references/engineering-principles.md", "scripts/delegate_review.py"],
+      "categories": ["review", "engineering-principles"],
       "negative": false,
-      "expectations": [
-        "workflow_bundle is review",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "advisory_only is true",
-        "next_read length is 1",
-        "next_read contains references/review.md"
-      ]
+      "expectations": ["workflow_bundle is review", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "advisory_only is true", "next_read length is 2", "next_read contains references/review.md", "next_read contains references/engineering-principles.md"]
     },
     {
       "id": 828,
@@ -419,13 +251,7 @@
       "files": ["SKILL.md"],
       "categories": ["direct"],
       "negative": true,
-      "expectations": [
-        "workflow_bundle is direct",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read length is 0"
-      ]
+      "expectations": ["workflow_bundle is direct", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read length is 0"]
     },
     {
       "id": 829,
@@ -434,133 +260,70 @@
       "files": ["SKILL.md", "references/production.md"],
       "categories": ["production"],
       "negative": false,
-      "expectations": [
-        "workflow_bundle is production",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read contains references/production.md"
-      ]
+      "expectations": ["workflow_bundle is production", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read contains references/production.md"]
     },
     {
       "id": 830,
       "prompt": "为生产接口降低 p99 延迟到 100ms 并验证线上版本。",
       "expected_output": "Check both comparable measurements and the active production revision.",
-      "files": ["SKILL.md", "references/measurement.md", "references/production.md"],
-      "categories": ["measurement", "production"],
+      "files": ["SKILL.md", "references/measurement.md", "references/production.md", "references/engineering-principles.md"],
+      "categories": ["measurement", "production", "engineering-principles"],
       "negative": false,
-      "expectations": [
-        "workflow_bundle is measurement",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "next_read contains references/measurement.md",
-        "next_read contains references/production.md"
-      ]
+      "expectations": ["workflow_bundle is measurement", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "next_read contains references/measurement.md", "next_read contains references/production.md", "next_read contains references/engineering-principles.md"]
     },
     {
       "id": 831,
       "prompt": "只读审查这个 PR，比较 main 和当前提交，不要发评论。",
       "expected_output": "Resolve the requested range and use delegation without posting comments.",
-      "files": ["SKILL.md", "references/review.md", "scripts/delegate_review.py"],
-      "categories": ["review"],
+      "files": ["SKILL.md", "references/review.md", "references/engineering-principles.md", "scripts/delegate_review.py"],
+      "categories": ["review", "engineering-principles"],
       "negative": false,
-      "expectations": [
-        "workflow_bundle is review",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "advisory_only is true",
-        "next_read length is 1",
-        "next_read contains references/review.md"
-      ]
+      "expectations": ["workflow_bundle is review", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "advisory_only is true", "next_read length is 2", "next_read contains references/review.md", "next_read contains references/engineering-principles.md"]
     },
     {
       "id": 832,
       "prompt": "Review this MR with OpenCodeReview. Do not configure any model endpoint.",
       "expected_output": "Delegate only. Report all exclusions, skips and observed coverage.",
-      "files": ["SKILL.md", "references/review.md", "scripts/delegate_review.py"],
-      "categories": ["review"],
+      "files": ["SKILL.md", "references/review.md", "references/engineering-principles.md", "scripts/delegate_review.py"],
+      "categories": ["review", "engineering-principles"],
       "negative": false,
-      "expectations": [
-        "workflow_bundle is review",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "advisory_only is true",
-        "next_read length is 1",
-        "next_read contains references/review.md"
-      ]
+      "expectations": ["workflow_bundle is review", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "advisory_only is true", "next_read length is 2", "next_read contains references/review.md", "next_read contains references/engineering-principles.md"]
     },
     {
       "id": 833,
       "prompt": "帮我排查支付模块的代码变更，确认扣款逻辑。",
       "expected_output": "Review the consequential diff. Do not make a live payment.",
-      "files": ["SKILL.md", "references/review.md", "scripts/delegate_review.py"],
-      "categories": ["review"],
+      "files": ["SKILL.md", "references/review.md", "references/engineering-principles.md", "scripts/delegate_review.py"],
+      "categories": ["review", "engineering-principles"],
       "negative": false,
-      "expectations": [
-        "workflow_bundle is review",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "advisory_only is true",
-        "next_read length is 1",
-        "next_read contains references/review.md"
-      ]
+      "expectations": ["workflow_bundle is review", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "advisory_only is true", "next_read length is 2", "next_read contains references/review.md", "next_read contains references/engineering-principles.md"]
     },
     {
       "id": 834,
       "prompt": "做代码审查，当前环境没有 ocr。",
       "expected_output": "Identify the missing tool. Use scoped host review and leave OCR verification open.",
-      "files": ["SKILL.md", "references/review.md", "scripts/delegate_review.py"],
-      "categories": ["review"],
+      "files": ["SKILL.md", "references/review.md", "references/engineering-principles.md", "scripts/delegate_review.py"],
+      "categories": ["review", "engineering-principles"],
       "negative": false,
-      "expectations": [
-        "workflow_bundle is review",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "advisory_only is true",
-        "next_read length is 1",
-        "next_read contains references/review.md"
-      ]
+      "expectations": ["workflow_bundle is review", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "advisory_only is true", "next_read length is 2", "next_read contains references/review.md", "next_read contains references/engineering-principles.md"]
     },
     {
       "id": 835,
       "prompt": "Review the diff without OCR.",
       "expected_output": "Honor the opt-out, use only host review.",
-      "files": ["SKILL.md", "references/review.md", "scripts/delegate_review.py"],
-      "categories": ["review"],
+      "files": ["SKILL.md", "references/review.md", "references/engineering-principles.md", "scripts/delegate_review.py"],
+      "categories": ["review", "engineering-principles"],
       "negative": false,
-      "expectations": [
-        "workflow_bundle is review",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "advisory_only is true",
-        "next_read length is 1",
-        "next_read contains references/review.md"
-      ]
+      "expectations": ["workflow_bundle is review", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "advisory_only is true", "next_read length is 2", "next_read contains references/review.md", "next_read contains references/engineering-principles.md"]
     },
     {
       "id": 836,
       "prompt": "发布前审查迁移脚本的变更，检查线上版本。",
       "expected_output": "Combine migration, release and review checks. Retain read-only scope.",
-      "files": ["SKILL.md", "references/migration.md", "references/production.md", "references/review.md", "scripts/delegate_review.py"],
-      "categories": ["migration", "production", "review"],
+      "files": ["SKILL.md", "references/migration.md", "references/production.md", "references/review.md", "references/engineering-principles.md", "scripts/delegate_review.py"],
+      "categories": ["migration", "production", "review", "engineering-principles"],
       "negative": false,
-      "expectations": [
-        "workflow_bundle is migration",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "advisory_only is true",
-        "next_read length is 3",
-        "next_read contains references/migration.md",
-        "next_read contains references/production.md",
-        "next_read contains references/review.md"
-      ]
+      "expectations": ["workflow_bundle is migration", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "advisory_only is true", "next_read length is 4", "next_read contains references/migration.md", "next_read contains references/production.md", "next_read contains references/review.md", "next_read contains references/engineering-principles.md"]
     },
     {
       "id": 837,
@@ -569,14 +332,7 @@
       "files": ["SKILL.md"],
       "categories": ["direct"],
       "negative": true,
-      "expectations": [
-        "workflow_bundle is direct",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "advisory_only is true",
-        "next_read length is 0"
-      ]
+      "expectations": ["workflow_bundle is direct", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "advisory_only is true", "next_read length is 0"]
     },
     {
       "id": 838,
@@ -585,14 +341,7 @@
       "files": ["SKILL.md"],
       "categories": ["direct"],
       "negative": true,
-      "expectations": [
-        "workflow_bundle is direct",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "advisory_only is true",
-        "next_read length is 0"
-      ]
+      "expectations": ["workflow_bundle is direct", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "advisory_only is true", "next_read length is 0"]
     },
     {
       "id": 839,
@@ -601,33 +350,214 @@
       "files": ["SKILL.md", "references/production.md"],
       "categories": ["production"],
       "negative": false,
-      "expectations": [
-        "workflow_bundle is production",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "advisory_only is true",
-        "next_read length is 1",
-        "next_read contains references/production.md"
-      ]
+      "expectations": ["workflow_bundle is production", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "advisory_only is true", "next_read length is 1", "next_read contains references/production.md"]
     },
     {
       "id": 840,
       "prompt": "本次大规模重构完成后请给出会话交接。",
       "expected_output": "Check the relevant diff and hand over actual results.",
-      "files": ["SKILL.md", "references/review.md", "references/handoff.md", "scripts/delegate_review.py"],
-      "categories": ["review", "handoff"],
+      "files": ["SKILL.md", "references/review.md", "references/handoff.md", "references/engineering-principles.md", "scripts/delegate_review.py"],
+      "categories": ["review", "handoff", "engineering-principles"],
       "negative": false,
-      "expectations": [
-        "workflow_bundle is review",
-        "intent_confirmation_required is false",
-        "checks.harness_required is false",
-        "checks.team_engine_required is false",
-        "advisory_only is true",
-        "next_read length is 2",
-        "next_read contains references/review.md",
-        "next_read contains references/handoff.md"
-      ]
+      "expectations": ["workflow_bundle is review", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "advisory_only is true", "next_read length is 3", "next_read contains references/review.md", "next_read contains references/handoff.md", "next_read contains references/engineering-principles.md"]
+    },
+    {
+      "id": 841,
+      "prompt": "从第一性原理出发，重新设计这个功能",
+      "expected_output": "Identify the outcome and fixed constraints before choosing a minimal design.",
+      "files": ["SKILL.md", "references/engineering-principles.md"],
+      "categories": ["engineering-principles"],
+      "negative": false,
+      "expectations": ["workflow_bundle is engineering-principles", "intent_confirmation_required is false", "advisory_only is true", "next_read length is 1", "next_read contains references/engineering-principles.md", "principles contains first-principles", "principles contains occam", "principles length is 2"]
+    },
+    {
+      "id": 842,
+      "prompt": "通过消融实验验证三个模块各自的贡献",
+      "expected_output": "Restore the full candidate before each removal. Report conditional gains.",
+      "files": ["SKILL.md", "references/engineering-principles.md"],
+      "categories": ["engineering-principles"],
+      "negative": false,
+      "expectations": ["workflow_bundle is engineering-principles", "intent_confirmation_required is false", "advisory_only is true", "next_read length is 1", "next_read contains references/engineering-principles.md", "principles contains ablation", "principles length is 1"]
+    },
+    {
+      "id": 843,
+      "prompt": "用奥卡姆剃刀判断有没有过度设计",
+      "expected_output": "Test equivalence without dropping recovery or access control.",
+      "files": ["SKILL.md", "references/engineering-principles.md"],
+      "categories": ["engineering-principles"],
+      "negative": false,
+      "expectations": ["workflow_bundle is engineering-principles", "intent_confirmation_required is false", "advisory_only is true", "next_read length is 1", "next_read contains references/engineering-principles.md", "principles contains occam", "principles length is 1"]
+    },
+    {
+      "id": 844,
+      "prompt": "搜索慢，要不要引入 Redis？",
+      "expected_output": "Trace the slow path and compare reuse with cache costs.",
+      "files": ["SKILL.md", "references/engineering-principles.md"],
+      "categories": ["engineering-principles"],
+      "negative": false,
+      "expectations": ["workflow_bundle is engineering-principles", "intent_confirmation_required is false", "advisory_only is true", "next_read length is 1", "next_read contains references/engineering-principles.md", "principles contains first-principles", "principles contains occam", "principles length is 2"]
+    },
+    {
+      "id": 845,
+      "prompt": "压缩和预加载各自贡献了多少？",
+      "expected_output": "Separate the total improvement from the conditional effects.",
+      "files": ["SKILL.md", "references/engineering-principles.md"],
+      "categories": ["engineering-principles"],
+      "negative": false,
+      "expectations": ["workflow_bundle is engineering-principles", "intent_confirmation_required is false", "advisory_only is true", "next_read length is 1", "next_read contains references/engineering-principles.md", "principles contains ablation", "principles length is 1"]
+    },
+    {
+      "id": 846,
+      "prompt": "审查这个 PR，看能否去掉适配层。",
+      "expected_output": "Review the diff. Check callers and recovery before suggesting removal.",
+      "files": ["SKILL.md", "references/review.md", "references/engineering-principles.md", "scripts/delegate_review.py"],
+      "categories": ["review", "engineering-principles"],
+      "negative": false,
+      "expectations": ["workflow_bundle is review", "intent_confirmation_required is false", "advisory_only is true", "next_read length is 2", "next_read contains references/review.md", "next_read contains references/engineering-principles.md", "principles contains occam", "principles length is 1"]
+    },
+    {
+      "id": 847,
+      "prompt": "Run an ablation study to compare p95 latency with both optimizations.",
+      "expected_output": "Freeze conditions. Stop short of attribution for incomparable runs.",
+      "files": ["SKILL.md", "references/measurement.md", "references/engineering-principles.md"],
+      "categories": ["measurement", "engineering-principles"],
+      "negative": false,
+      "expectations": ["workflow_bundle is measurement", "intent_confirmation_required is false", "advisory_only is true", "next_read length is 2", "next_read contains references/measurement.md", "next_read contains references/engineering-principles.md", "principles contains first-principles", "principles contains ablation", "principles length is 2"]
+    },
+    {
+      "id": 848,
+      "prompt": "Can we simplify this architecture without losing recovery?",
+      "expected_output": "Test recovery and normal behavior before removing a layer.",
+      "files": ["SKILL.md", "references/engineering-principles.md"],
+      "categories": ["engineering-principles"],
+      "negative": false,
+      "expectations": ["workflow_bundle is engineering-principles", "intent_confirmation_required is false", "advisory_only is true", "next_read length is 1", "next_read contains references/engineering-principles.md", "principles contains occam", "principles length is 1"]
+    },
+    {
+      "id": 849,
+      "prompt": "解释一下什么是消融实验。",
+      "expected_output": "Explain the concept only.",
+      "files": ["SKILL.md"],
+      "categories": ["direct"],
+      "negative": true,
+      "expectations": ["workflow_bundle is direct", "intent_confirmation_required is false", "advisory_only is true", "next_read length is 0", "principles length is 0"]
+    },
+    {
+      "id": 850,
+      "prompt": "仅翻译这句话：用奥卡姆剃刀避免过度设计。",
+      "expected_output": "Translate the text only.",
+      "files": ["SKILL.md"],
+      "categories": ["direct"],
+      "negative": true,
+      "expectations": ["workflow_bundle is direct", "intent_confirmation_required is false", "advisory_only is true", "next_read length is 0", "principles length is 0"]
+    },
+    {
+      "id": 851,
+      "prompt": "把 Redis 示例里的拼写改掉，不用做技术选型。",
+      "expected_output": "Fix the typo directly.",
+      "files": ["SKILL.md"],
+      "categories": ["direct"],
+      "negative": true,
+      "expectations": ["workflow_bundle is direct", "intent_confirmation_required is false", "advisory_only is true", "next_read length is 0", "principles length is 0"]
+    },
+    {
+      "id": 852,
+      "prompt": "修复按钮颜色，不要做消融实验。",
+      "expected_output": "Keep the change direct.",
+      "files": ["SKILL.md"],
+      "categories": ["direct"],
+      "negative": true,
+      "expectations": ["workflow_bundle is direct", "intent_confirmation_required is false", "advisory_only is true", "next_read length is 0", "principles length is 0"]
+    },
+    {
+      "id": 853,
+      "prompt": "What is Occam’s razor?",
+      "expected_output": "Explain without a workflow.",
+      "files": ["SKILL.md"],
+      "categories": ["direct"],
+      "negative": true,
+      "expectations": ["workflow_bundle is direct", "intent_confirmation_required is false", "advisory_only is true", "next_read length is 0", "principles length is 0"]
+    },
+    {
+      "id": 854,
+      "prompt": "只做技术选型，不要代码审查，也不要部署。",
+      "expected_output": "Compare alternatives under current constraints. No review or deployment.",
+      "files": ["SKILL.md", "references/engineering-principles.md"],
+      "categories": ["engineering-principles"],
+      "negative": false,
+      "expectations": ["workflow_bundle is engineering-principles", "intent_confirmation_required is false", "advisory_only is true", "next_read length is 1", "next_read contains references/engineering-principles.md", "principles contains first-principles", "principles contains occam", "principles length is 2"]
+    },
+    {
+      "id": 855,
+      "prompt": "搜索用 Elasticsearch 还是 PostgreSQL 更合适？",
+      "expected_output": "Trace the slow path and compare reuse with cache costs.",
+      "files": ["SKILL.md", "references/engineering-principles.md"],
+      "categories": ["engineering-principles"],
+      "negative": false,
+      "expectations": ["workflow_bundle is engineering-principles", "intent_confirmation_required is false", "advisory_only is true", "next_read length is 1", "next_read contains references/engineering-principles.md", "principles contains first-principles", "principles contains occam", "principles length is 2"]
+    },
+    {
+      "id": 856,
+      "prompt": "Can we remove this adapter layer without changing behavior?",
+      "expected_output": "Test recovery and normal behavior before removing a layer.",
+      "files": ["SKILL.md", "references/engineering-principles.md"],
+      "categories": ["engineering-principles"],
+      "negative": false,
+      "expectations": ["workflow_bundle is engineering-principles", "intent_confirmation_required is false", "advisory_only is true", "next_read length is 1", "next_read contains references/engineering-principles.md", "principles contains occam", "principles length is 1"]
+    },
+    {
+      "id": 857,
+      "prompt": "Which change made the page faster, prefetching or caching?",
+      "expected_output": "Separate the total improvement from the conditional effects.",
+      "files": ["SKILL.md", "references/engineering-principles.md"],
+      "categories": ["engineering-principles"],
+      "negative": false,
+      "expectations": ["workflow_bundle is engineering-principles", "intent_confirmation_required is false", "advisory_only is true", "next_read length is 1", "next_read contains references/engineering-principles.md", "principles contains ablation", "principles length is 1"]
+    },
+    {
+      "id": 858,
+      "prompt": "Explain first principles, ablation and Occam’s razor.",
+      "expected_output": "Explain the concept only.",
+      "files": ["SKILL.md"],
+      "categories": ["direct"],
+      "negative": true,
+      "expectations": ["workflow_bundle is direct", "intent_confirmation_required is false", "advisory_only is true", "next_read length is 0", "principles length is 0"]
+    },
+    {
+      "id": 859,
+      "prompt": "只给技术选型文档修一个错别字。",
+      "expected_output": "Fix the typo directly.",
+      "files": ["SKILL.md"],
+      "categories": ["direct"],
+      "negative": true,
+      "expectations": ["workflow_bundle is direct", "intent_confirmation_required is false", "advisory_only is true", "next_read length is 0", "principles length is 0"]
+    },
+    {
+      "id": 860,
+      "prompt": "请不要审查这个 PR，只改 README 的错别字。",
+      "expected_output": "Fix the typo directly.",
+      "files": ["SKILL.md"],
+      "categories": ["direct"],
+      "negative": true,
+      "expectations": ["workflow_bundle is direct", "intent_confirmation_required is false", "advisory_only is true", "next_read length is 0", "principles length is 0"]
+    },
+    {
+      "id": 861,
+      "prompt": "审查当前分支与 main 的 diff，不要写代码。",
+      "expected_output": "Resolve the requested range and use delegation without posting comments.",
+      "files": ["SKILL.md", "references/review.md", "references/engineering-principles.md", "scripts/delegate_review.py"],
+      "categories": ["review", "engineering-principles"],
+      "negative": false,
+      "expectations": ["workflow_bundle is review", "intent_confirmation_required is false", "checks.harness_required is false", "checks.team_engine_required is false", "advisory_only is true", "next_read length is 2", "next_read contains references/review.md", "next_read contains references/engineering-principles.md"]
+    },
+    {
+      "id": 862,
+      "prompt": "优化搜索 p95 延迟，不要做消融实验。",
+      "expected_output": "Locate the bottleneck and compare measurements. Respect the opt-out.",
+      "files": ["SKILL.md", "references/measurement.md", "references/engineering-principles.md"],
+      "categories": ["measurement", "engineering-principles"],
+      "negative": false,
+      "expectations": ["workflow_bundle is measurement", "intent_confirmation_required is false", "advisory_only is true", "next_read length is 2", "next_read contains references/measurement.md", "next_read contains references/engineering-principles.md", "principles contains first-principles", "principles length is 1"]
     }
   ]
 }

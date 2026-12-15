@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 导航、示例文本和各页的本地演示控件。
- * [OUTPUT]: 更新菜单、复制反馈和内页示例。
+ * [OUTPUT]: 更新菜单、复制反馈、消融对照和内页示例。
  * [POS]: 全站共享行为。首页判断逻辑在 home.js。
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
@@ -116,6 +116,26 @@ if (document.querySelector(".perf")) {
     "恢复冷启动后测得 2.6 秒。比基线快 0.9 秒，仍差 0.1 秒。三轮用完，停止试验。"
   ];
   bindChoices(".perf button",index => outcome.textContent = results[index]);
+}
+// --- 从全开方案逐项消融，所有数值均为示例 ---
+const impact = document.querySelector("#impact");
+if (impact) {
+  const compress = document.querySelector("#compress");
+  const priority = document.querySelector("#priority");
+  function updateImpact() {
+    if (compress.checked && priority.checked) {
+      impact.textContent = "2.6 秒 · 两项都开。比两项都关的 3.5 秒快了 0.9 秒。试着关掉其中一项。";
+    } else if (priority.checked) {
+      impact.textContent = "3.3 秒 · 只关压缩，比全开慢了 0.7 秒。提高优先级时，压缩贡献了 0.7 秒。";
+    } else if (compress.checked) {
+      impact.textContent = "2.9 秒 · 只关优先级，比全开慢了 0.3 秒。开启压缩时，提高优先级贡献了 0.3 秒。";
+    } else {
+      impact.textContent = "3.5 秒 · 两项都关。此时只开压缩能省 0.6 秒，优先级提高后能省 0.7 秒。两项相互影响，直接相加会多算 0.1 秒。";
+    }
+  }
+  compress.addEventListener("change",updateImpact);
+  priority.addEventListener("change",updateImpact);
+  updateImpact();
 }
 const memo = document.querySelector("#memo");
 if (memo) {

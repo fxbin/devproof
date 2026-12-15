@@ -1,13 +1,18 @@
 # DevProof
 
-[![Version](https://img.shields.io/badge/version-v9.0.0-8b5cf6)](./VERSION) · [MIT](LICENSE) · [本地演示](docs/index.html) · [版本演进](docs/history.html) · [升级说明](docs/release-notes.md)
+[![Version](https://img.shields.io/badge/version-v9.1.0-8b5cf6)](./VERSION) · [MIT](LICENSE) · [本地演示](docs/index.html) · [版本演进](docs/history.html) · [升级说明](docs/release-notes.md)
 
-日常开发直接遵循项目约定。涉及生产、数据或性能结论时，用这个技能检查还缺哪些证据。
+日常开发直接遵循项目约定。设计功能时先弄清约束，验证效果时区分各项改动的贡献，审查代码时检查复杂度是否必要。
+
+[三项工程原则](references/engineering-principles.md)按需使用。无需指定方法，也无需创建过程文件。
 
 ## 什么时候用
 
 | 任务 | 处理方式 |
 | --- | --- |
+| 搜索变慢，是否要引入 Redis | 用第一性原理区分目标和假设，先定位耗时，再比较现有查询和缓存方案 |
+| 压缩和预加载一起上线，各自贡献多少 | 用消融实验从完整方案逐项关闭，每轮恢复，固定条件复测 |
+| 新加的适配层能不能去掉 | 用奥卡姆剃刀判断简化后能否保留权限、兼容性与恢复能力 |
 | 登录按钮圆角从 8px 调到 12px | 直接改样式并检查显示效果，无需启动本技能 |
 | 搜索框清空后没有恢复列表 | 先复现，修复并补回归测试。反复失败再查[排障方法](references/debugging.md) |
 | 上线前确认数据库迁移 | 只读核对[迁移历史](references/migration.md)、恢复方案和[目标环境](references/production.md) |

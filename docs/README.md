@@ -2,9 +2,10 @@
 
 打开[首页](index.html)，点选右侧装置的图注，或直接切换五个示例。勾选证据后，结论与缺失项即时更新。所有情景均在浏览器内模拟，不访问项目或生产资源。
 
+- [三项工程原则](index.html#principles)用具体问题说明如何选择方法。
 - [使用场景](architecture.html)模拟旧请求迟到导致的搜索回归。
 - [发布与迁移](engineering.html)比较三组本地与远端迁移历史。
-- [性能优化](matrix.html)对照三轮 LCP 测量，找出受到缓存影响的样本。
+- [性能优化](matrix.html)对照三轮 LCP 测量，找出受到缓存影响的样本。另可[切换两项优化](matrix.html#ablation)查看交互影响。
 - [复核与交接](agents.html)介绍 OpenCodeReview 委托模式，并按检查结果组合交接示例。
 - [版本演进](history.html)按阶段解释取舍，支持搜索版本号、日期、变更与提交缩写。
 - [升级说明](release-notes.md)列出旧接口的替换方式。

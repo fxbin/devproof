@@ -2,7 +2,7 @@
 > L2 | Parent: ../AGENTS.md
 
 delegate_review.py 读取目标差异清单和分组规则，留给宿主逐项审查。
-route_request.py 仅供离线查阅，不授权执行。
+route_request.py 按场景推荐验证资料与工程原则，不授权执行。
 check_migrations.py 对照有序 ID，区分待执行和漂移。
 compare_benchmark_results.py 以功能正确性约束性能结论。
 response_contract.py 校验基准报告结构和结果一致性。

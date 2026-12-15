@@ -1,5 +1,7 @@
 # Measured optimization
 
+Identify the bottleneck from evidence. When attribution across multiple changes is in scope, use the [ablation study](engineering-principles.md#ablation-study) to estimate each optional contribution. The pairwise comparator below cannot establish attribution on its own.
+
 Freeze one user-visible outcome, metric, direction, unit, target, minimum meaningful delta, sample count and attempt budget. Keep fixture, device, environment, harness, cache state and aggregation comparable. Include a correctness check for the affected journey. Rebaseline if the setup changes.
 
 1. Establish a measured baseline. Keep raw samples. Mark unstable or insufficient observations inconclusive. A proxy needs calibration against the user outcome.

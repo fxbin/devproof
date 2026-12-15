@@ -1,6 +1,6 @@
 """
 [INPUT]: 中英文请求、临时迁移历史和技能入口。
-[OUTPUT]: 验证文档索引、只读边界及漂移判定。
+[OUTPUT]: 验证工程原则、文档索引、只读边界及漂移判定。
 [POS]: 由标准 unittest 和独立仓 CI 调用。
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 """
@@ -21,7 +21,7 @@ class ReadingHints(unittest.TestCase):
     def test_all_topics_reachable_from_entrypoint(self):
         entry = (ROOT / "SKILL.md").read_text(encoding="utf-8")
         links = re.findall(r"\]\((references/[^)]+)\)", entry)
-        self.assertCountEqual(links, [f"references/{name}.md" for name in TOPICS])
+        self.assertCountEqual(links, [f"references/{name}.md" for name in (*TOPICS, "engineering-principles")])
         for link in links:
             self.assertTrue((ROOT / link).is_file(), link)
 
@@ -36,6 +36,33 @@ class ReadingHints(unittest.TestCase):
                 self.assertTrue(hints["advisory_only"])
                 self.assertFalse(hints["intent_confirmation_required"])
                 self.assertFalse(any(hints["checks"].values()))
+
+    def test_principles_follow_decision_not_tool_name(self):
+        cases = [
+            ("设计一个新的搜索功能", ["first-principles", "occam"]),
+            ("优化搜索 p95 延迟", ["first-principles"]),
+            ("优化搜索 p95 延迟，看两个模块各自贡献多少", ["first-principles", "ablation"]),
+            ("Compare p95 before and after with no ablation study", ["first-principles"]),
+            ("Please explain first principles in a sentence.", []),
+            ("Should we add a comma here?", []),
+            ("不做代码审查，只对比性能基线", ["first-principles"]),
+            ("多次修复还是失败", ["first-principles"]),
+            ("审查这个 PR", ["occam"]),
+            ("逐项关闭预加载看影响", ["ablation"]),
+            ("只读核对数据库迁移历史", []),
+            ("只改按钮文字，不用 OpenCodeReview。", []),
+            ("Review this PR without OpenCodeReview.", ["occam"]),
+            ("修改推荐策略，分别看留存和转化的效果", []),
+            ("缓存和预取一起上线了，怎么知道是哪一个让首页变快了？", ["ablation"]),
+            ("Redis or Postgres for our search cache?", ["first-principles", "occam"]),
+            ("原始 420 ms，开 A 和 B 后 300 ms，关 A 为 395 ms，关 B 为 355 ms。", ["ablation"]),
+            ("只改 Redis 配置项的注释", []),
+            ("解释第一性原理，然后审查这个 PR", ["occam"]),
+            ("请不要做消融实验，只修复按钮样式", []),
+        ]
+        for prompt, expected in cases:
+            with self.subTest(prompt=prompt):
+                self.assertEqual(suggest(prompt)["principles"], expected)
 
     def test_cli_never_creates_state(self):
         with TemporaryDirectory() as tmp:
