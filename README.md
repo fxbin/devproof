@@ -21,7 +21,7 @@
 
 ## 代码审查与分发
 
-将完整的 `devproof/` 安装到宿主技能目录，只复制 SKILL.md 会丢失审查脚本。原调用名 `$virtual-intelligent-dev-team` 已改为 `$devproof`。保留旧 GitHub 地址，便于沿用已有安装来源。
+将完整的 `devproof/` 安装到宿主技能目录，只复制 SKILL.md 会丢失审查脚本。原调用名 `$virtual-intelligent-dev-team` 已改为 `$devproof`。独立仓已更名为 [fxbin/devproof](https://github.com/fxbin/devproof)，旧 GitHub 地址由 GitHub 自动重定向。
 
 在支持本地命令的宿主上准备 Python 3.11+、Git 2.41+ 和 [OpenCodeReview](https://github.com/alibaba/open-code-review) CLI。以下为可选依赖的安装和检查命令，已在 macOS arm64 实测 1.14.13。
 
