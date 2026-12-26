@@ -1,0 +1,6 @@
+{
+  "router_command": "python scripts/route_request.py --text {prompt}",
+  "expectation_prefix": "",
+  "minimum_assertion_coverage": 1.0,
+  "note": "This suite checks optional reference lookup and absence of automatic dispatch. It does not score delivery quality, activation or safety. Run scripts/run_benchmarks.py separately for local engineering checks."
+}

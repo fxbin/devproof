@@ -1,0 +1,37 @@
+{
+  "include": [
+    "**/SKILL.md",
+    "**/AGENTS.md",
+    "**/README.md",
+    "**/references/**/*.md",
+    "**/tests/**/*.py",
+    "**/*_test.go",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.test.js"
+  ],
+  "exclude": [
+    "**/gold-fragments/**",
+    "**/.vidt/**", "**/.agents/state/**",
+    "output/**",
+    "**/__pycache__/**"
+  ],
+  "rules": [
+    {
+      "path": "**/*.md",
+      "rule": "Check changes to skill scope, activation, authorization, validation claims, examples, and local links against the actual implementation. Identify concrete mismatches only."
+    },
+    {
+      "path": "**/scripts/ocr_update.py",
+      "rule": "Check opt-outs, cache trust, once-per-day checks, platform integrity and fallback to the same comparison. Require offline failure tests."
+    },
+    {
+      "path": "**/scripts/run_release_gate.py",
+      "rule": "Require current checks and explicit evidence. Verify CI identity, hold behavior and absence of implicit writes or automatic remediation."
+    },
+    {
+      "path": "**/evals/evals.json",
+      "rule": "Check exact reading lists, including named task resumption, quoted commands, opt-outs and retained risks in mixed requests. Keep routine work direct and preserve the existing assertion threshold."
+    }
+  ]
+}

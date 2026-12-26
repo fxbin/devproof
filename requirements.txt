@@ -1,0 +1,3 @@
+# Python 3.11+。证据与基线校验使用 JSON Schema。技能元数据检查使用 YAML。
+jsonschema>=4.0
+PyYAML>=5.1

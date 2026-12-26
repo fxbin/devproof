@@ -1,0 +1,23 @@
+# [INPUT]: 技能入口的触发语和行为边界。
+# [OUTPUT]: 宿主展示名与默认提示。
+# [POS]: 和主仓索引同步。
+# [PROTOCOL]: Update this header on change, then check AGENTS.md
+interface:
+  display_name: "DevProof"
+  short_description: "Engineering decisions, execution and delivery verification."
+  default_prompt: "Use $devproof to verify the requested change, respect scope and reconcile decisions with local task progress."
+  triggers:
+    - "工程开发"
+    - "架构重构"
+    - "技术选型"
+    - "代码审查"
+    - "只读复核"
+    - "决策笔记"
+    - "任务续接"
+    - "反复修复"
+    - "消融实验"
+    - "数据库迁移"
+    - "发布验收"
+    - "ship or hold"
+    - "independent verification"
+    - "devproof"
