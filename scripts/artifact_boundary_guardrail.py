@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-[INPUT]: Git 分支差异、决策笔记和可选的长期文件清单。
-[OUTPUT]: 列出临时文件并拦截已接受决策的改写、删除和冲突。
+[INPUT]: Git 分支差异、根层决策链和明确保留的文件清单。
+[OUTPUT]: 列出临时文件和原始证据并拦截已接受决策的改写、删除和冲突。
 [POS]: 按需审查合并范围，不修改 Git 暂存区。
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 """
@@ -132,7 +132,7 @@ def classify_path(repo: Path, path: str) -> tuple[str, str]:
     parts_lower = {part.lower() for part in pure.parts}
     suffix = pure.suffix.lower()
 
-    # 本地状态在技能包目录中也不能当成源码。
+    # 本地状态和原始证据在技能包目录中也不能当成源码。
     if notes.local_state(normalized):
         return "process-only", "local workflow state"
     if lower.startswith(notes.NOTES + "/"):
@@ -313,6 +313,8 @@ def stored_notes(repo, revision):
         if not entry:
             continue
         meta, path = entry.split("\t", 1)
+        if "/" in path.removeprefix(notes.NOTES + "/"):
+            continue
         mode, kind, oid = meta.split()
         if revision == ":index":
             oid, stage = kind, oid
@@ -320,17 +322,16 @@ def stored_notes(repo, revision):
         notes.require(mode in ("100644", "100755"), f"invalid note type: {path}")
         name = path.removeprefix(notes.NOTES + "/")
         files[name] = run_git(repo, "cat-file", "blob", oid, keep_end=True).replace("\r\n", "\n")
+    # 只对 Git 里真实存在的决策建立基准。独立说明文件不构成决定。
+    if files.keys() == {notes.INDEX} and not files[notes.INDEX].startswith(notes.MARKER):
+        return {}
     return files
 
 
 def protect_history(original, candidate):
     for name, body in original.items():
-        if name in (notes.INDEX, "archived/manifest.json") or name.startswith("proposed/"):
+        if name == notes.INDEX:
             continue
-        if name.startswith(("implemented/", "rejected/")) and name not in candidate:
-            archived = candidate.get("archived/" + name.split("/", 1)[1], "")
-            if re.sub(r"(?m)^Archived: [0-9]{4}-[0-9]{2}-[0-9]{2}\n", "", archived) == body:
-                continue
         notes.require(candidate.get(name) == body, f"changed or deleted decision: {name}")
     notes.validate(candidate)
 
@@ -345,21 +346,15 @@ def check_branch_notes(repo, base, head, changes, target):
     if target != base:
         current = stored_notes(repo, target)
         protect_history(original, current)
-        # 仅比较相对共同祖先变更的文件。允许单边归档、提案修改和删除。
+        # 两边各自通过后，合并正文并检查跨分支的替代冲突。
         combined = current.copy()
-        for key in original.keys() | proposed.keys():
-            previous, left, right = original.get(key), current.get(key), proposed.get(key)
-            if key == notes.INDEX or right == previous:
+        for name, body in proposed.items():
+            if name == notes.INDEX:
                 continue
-            notes.require(left in (previous, right), f"conflicting branch decisions: {key}")
-            if right is None:
-                combined.pop(key, None)
-            else:
-                combined[key] = right
-        if not any("/" in key for key in combined):
-            notes.resolve(combined)
-        else:
-            notes.validate(combined)
+            notes.require(name not in current or current[name] == body,
+                          f"conflicting branch decisions: {name}")
+            combined[name] = body
+        notes.resolve(combined)
 
 
 def parse_args() -> argparse.Namespace:

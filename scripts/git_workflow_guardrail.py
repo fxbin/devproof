@@ -2,7 +2,7 @@
 """
 [INPUT]: Git 差异、工作树与项目决策。
 [OUTPUT]: 按实际 Git 状态检查阶段，失败时只建议只读核对。
-[POS]: 复用笔记校验和合并边界规则。
+[POS]: 按主工作树和当前工作树核验决策链、进度及证据隔离。
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 
 Deterministic guardrails for Git workflow stages (G0-G4).
@@ -227,17 +227,17 @@ def validate_g0(repo: Path) -> dict[str, object]:
 
 def validate_agent_notes_if_present(repo: Path) -> dict[str, object]:
     roots = repository_paths.resolve_repository_roots(repo)
-    state_root = Path(str(roots["state_root"]))
+    main_root = Path(str(roots["main_root"]))
     execution_root = Path(str(roots["execution_root"]))
     has_notes = any(
         (root / ".agents" / "notes").exists() or (root / ".agents" / "notes").is_symlink()
-        for root in (state_root, execution_root)
+        for root in (main_root, execution_root)
     )
     if not has_notes:
-        has_notes = any(run_git(root, "ls-files", "--", agent_notes.NOTES, agent_notes.STATE)
+        has_notes = any(run_git(root, "ls-files", "--", agent_notes.NOTES, *agent_notes.LOCAL_DIRS)
                         or (run_git_optional(root, "rev-parse", "--verify", "--quiet", "HEAD")[0] == 0
                             and run_git(root, "ls-tree", "-r", "--name-only", "HEAD", "--", agent_notes.NOTES))
-                        for root in {state_root, execution_root})
+                        for root in {main_root, execution_root})
     if not has_notes:
         return {"checked": False, "ok": True}
     import verify_agent_notes
@@ -262,7 +262,7 @@ def validate_g1(repo: Path, max_staged_files: int) -> dict[str, object]:
     ensure(len(staged) <= max_staged_files, f"Too many staged files: {len(staged)} > {max_staged_files}")
     blocked = contains_sensitive_files(staged)
     ensure(len(blocked) == 0, f"Sensitive files detected in staged set: {', '.join(blocked)}")
-    ensure(not any(agent_notes.local_state(name) for name in staged), "Local task state must not be git-staged")
+    ensure(not any(agent_notes.local_state(name) for name in staged), "Local task state and raw evidence must not be git-staged")
     notes_check = validate_agent_notes_if_present(repo)
     return {"staged_files": staged, "staged_count": len(staged), "agent_notes": notes_check}
 

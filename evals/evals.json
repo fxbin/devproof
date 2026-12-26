@@ -869,6 +869,30 @@
       "files": ["SKILL.md", "scripts/route_request.py", "references/project-memory.md", "references/adaptive-verification-protocol.md", "references/engineering-principles.md"],
       "categories": ["reading-hints", "project-memory", "adaptive-verification-protocol", "engineering-principles"],
       "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "clarifying_question does not exist", "next_read length is 3", "next_read contains references/project-memory.md", "next_read contains references/adaptive-verification-protocol.md", "next_read contains references/engineering-principles.md"]
+    },
+    {
+      "id": 8301,
+      "prompt": "只读接续 search-fix，核对当前工作树和决策笔记，不更新进度。",
+      "expected_output": "Return project-memory guidance only. No execution, dispatch or extra advisory fields.",
+      "files": ["SKILL.md", "scripts/route_request.py", "references/project-memory.md"],
+      "categories": ["reading-hints", "project-memory"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "clarifying_question does not exist", "next_read contains references/project-memory.md", "next_read length is 1", "checks does not exist", "principles does not exist", "intent_confirmation_required does not exist"]
+    },
+    {
+      "id": 8302,
+      "prompt": "补充新的重大决策，保留上次的决策笔记。",
+      "expected_output": "Return project-memory guidance only. No execution, dispatch or extra advisory fields.",
+      "files": ["SKILL.md", "scripts/route_request.py", "references/project-memory.md"],
+      "categories": ["reading-hints", "project-memory"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "clarifying_question does not exist", "next_read contains references/project-memory.md", "next_read length is 1", "checks does not exist", "principles does not exist", "intent_confirmation_required does not exist"]
+    },
+    {
+      "id": 8303,
+      "prompt": "查看 Agent State 的任务状态，先别写入。",
+      "expected_output": "Return project-memory guidance only. No execution, dispatch or extra advisory fields.",
+      "files": ["SKILL.md", "scripts/route_request.py", "references/project-memory.md"],
+      "categories": ["reading-hints", "project-memory"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "clarifying_question does not exist", "next_read contains references/project-memory.md", "next_read length is 1", "checks does not exist", "principles does not exist", "intent_confirmation_required does not exist"]
     }
   ]
 }

@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 导航、示例文本和各页的本地演示控件。
- * [OUTPUT]: 更新菜单、续接示例与版本检索。完整版本号匹配标题。
+ * [OUTPUT]: 切换决策历史与任务快照，更新菜单与版本检索。完整版本号匹配标题。
  * [POS]: 全站共享行为。首页判断逻辑在 home.js。
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
@@ -137,6 +137,29 @@ if (impact) {
   priority.addEventListener("change",updateImpact);
   updateImpact();
 }
+// --- 项目记忆：回看三个时点。只切换示例，不访问用户文件。 ---
+const memoryDemo = document.querySelector("#memory-demo");
+if (memoryDemo) {
+  const [originalNote, newNote] = memoryDemo.querySelectorAll(".note-chain li");
+  const freshness = memoryDemo.querySelector("#freshness");
+  const explanation = memoryDemo.querySelector("#memory-outcome");
+  const evidence = memoryDemo.querySelector("#memory-evidence");
+  const stages = [
+    [freshness.textContent, evidence.textContent, explanation.textContent],
+    ["决定已变，待复核", evidence.textContent, "迟到的请求覆盖了列表。新笔记指向原决定。只读查询仍显示上次的 done，同时给出过期原因 decision。"],
+    ["已重新验证", "常规与慢网络用例均通过 · 已更新进度", "修复后重跑两条测试，再用最新修订号更新 search-fix。任务进度只有一份，两次决定都可以追溯。"]
+  ];
+  bindChoices("#memory-demo .picker button", index => {
+    const changed = index > 0;
+    originalNote.classList.toggle("previous", changed);
+    originalNote.querySelector("small").textContent = changed ? "已替代" : "生效中";
+    newNote.hidden = !changed;
+    freshness.classList.toggle("stale", index === 1);
+    [freshness.textContent, evidence.textContent, explanation.textContent] = stages[index];
+  });
+}
+
+// --- 交接摘要 ---
 const memo = document.querySelector("#memo");
 if (memo) {
   const fields = document.querySelectorAll(".handoff input");

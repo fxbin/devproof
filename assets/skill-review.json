@@ -12,7 +12,8 @@
   ],
   "exclude": [
     "**/gold-fragments/**",
-    "**/.vidt/**", "**/.agents/state/**",
+    "**/.agents/state/**",
+    "**/.agents/evidence/**",
     "output/**",
     "**/__pycache__/**"
   ],

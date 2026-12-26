@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 场景按钮、三层图注和本页示例。
- * [OUTPUT]: 按六种场景展示缺失证据。图注始终指向搜索回归。
+ * [OUTPUT]: 按六种场景展示缺失证据。任务续接链接到项目记忆页。
  * [POS]: 只演算本地示例，不读取仓库或执行发布。
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
@@ -24,7 +24,7 @@ const scenes = [
     ],
     initial:[true,false,false],
     done:["可以接续这项任务", "任务、决定和当前代码已经核对，慢网络测试也通过了。结论仅覆盖这次复查的路径。"],
-    link:"agents",title:"复核与交接",
+    link:"agents",title:"项目记忆",
     prompt:"只读接续 search-fix。对照主工作树的生效决定和本地改动，复核上次的完成记录。重跑不写项目文件的相关测试，说明未验证项。不要更新进度。"
   },
   {

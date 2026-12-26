@@ -1,6 +1,6 @@
 """
 [INPUT]: 实际命令、普通请求、风险混合请求和缺失的交付证据。
-[OUTPUT]: 核对精简查询、显式 v9.3 视图、无隐式写入及证据拒绝。
+[OUTPUT]: 核对三字段查询、已移除选项、无隐式写入及证据拒绝。
 [POS]: 使用新进程验证命令之间的隔离。
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 """
@@ -51,7 +51,7 @@ runpy.run_path(sys.argv[0], run_name='__main__')
         self.assertEqual(list(self.root.iterdir()), [])
 
     def test_lookup_rejects_planner_options_without_side_effects(self):
-        for flags in (("--view", "planner"), ("--repo", str(self.root)), ("--auto",)):
+        for flags in (("--view", "planner"), ("--view", "full"), ("--view", "summary"), ("--no-event-log",), ("--repo", str(self.root)), ("--auto",)):
             with self.subTest(flags=flags):
                 result = subprocess.run(
                     [sys.executable, "-B", str(SCRIPTS / "route_request.py"), "--text", "查看任务状态", *flags],
@@ -63,19 +63,15 @@ runpy.run_path(sys.argv[0], run_name='__main__')
                 self.assertFalse(result.stdout)
         self.assertEqual(list(self.root.iterdir()), [])
 
-    def test_explicit_reading_view_preserves_review_without_dispatch(self):
-        for flags in (("--view", "full"), ("--view", "summary", "--no-event-log"), ("--no-event-log",)):
-            with self.subTest(flags=flags):
-                prompt = "Review the diff without OCR."
-                out = self.run_clean("route_request.py", "--text", prompt, *flags)
-                self.assertEqual(out["view"], "reading-hints/v2")
-                self.assertEqual(out["workflow_bundle"], "review")
-                self.assertEqual(out["principles"], ["occam"])
-                self.assertTrue(out["advisory_only"])
-                self.assertFalse(out["intent_confirmation_required"])
-                self.assertFalse(any(out["checks"].values()))
-                self.assertEqual(out["next_read"], self.run_clean("route_request.py", "--text", prompt)["next_read"])
-        self.assertEqual(list(self.root.iterdir()), [])
+    def test_review_without_ocr_has_only_advisory_readings(self):
+        out = self.run_clean("route_request.py", "--text", "Review the diff without OCR.")
+        self.assertEqual(set(out), {"view", "advisory_only", "next_read"})
+        self.assertEqual(out["view"], "reading-hints/v1")
+        self.assertTrue(out["advisory_only"])
+        self.assertIn("references/adaptive-verification-protocol.md", out["next_read"])
+        self.assertIn("references/engineering-principles.md", out["next_read"])
+        self.assertNotIn("references/delegated-review.md", out["next_read"])
+        self.assertFalse(list(self.root.iterdir()))
 
     def test_material_check_has_no_planner_dependency(self):
         for check, code in (("agent-notes", 0), ("completion-evidence", 1)):

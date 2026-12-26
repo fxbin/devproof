@@ -23,7 +23,7 @@ python3 -B scripts/project_memory.py --repo "$repo" state --task search --expect
 python3 -B scripts/project_memory.py --repo "$repo" show --task search
 ```
 
-即使上次标记为 `done`，也要复查当前差异。若 HEAD 未变但修改了查询，`state.stale_reasons` 会包含 `worktree`。旧记录缺少摘要时会出现 `worktree_unknown`。只读复核保留原文。
+即使上次标记为 `done`，也要复查当前差异。若 HEAD 未变但修改了查询，`state.stale_reasons` 会包含 `worktree`。出现冲突、无法计算工作树摘要时会提示 `worktree_unknown`。只读复核保留原文。
 
 例如，搜索命令从索引和目录读取同名条目。先用仅有索引的样本，再用仅有目录的样本。将两组验收写入自动测试。逐组断言完整列表，合法查询返回 0，无效查询按命令约定报错退出。
 
@@ -61,4 +61,4 @@ python3 -B scripts/project_memory.py --repo WORKTREE show --task search
 
 项目需要跨助手接续且已允许修改项目说明时，可在其 AGENTS.md 中加入以下提示。
 
-> 接手长期任务或改变既有约束时，先查 .agents/notes/ 的索引和对应决定，再核对 .agents/state/ 下本任务的最新进度。以当前代码和实际验证为准。决策变更另写笔记并引用前一条。任务状态只留本机。
+> 接手长期任务或改变既有约束时，先查 .agents/notes/ 的索引和对应决定，再核对 .agents/state/ 下本任务的最新进度。以当前代码和实际验证为准。决策变更另写笔记并引用前一条。任务状态只留本机。将原始证据放入已忽略的 `.agents/evidence/`。

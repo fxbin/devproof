@@ -14,7 +14,7 @@
 - [使用场景](architecture.html)模拟旧请求迟到导致的搜索回归。
 - [发布与迁移](engineering.html)比较三组本地与远端迁移历史。
 - [性能优化](matrix.html)对照三轮 LCP 测量，找出受到缓存影响的样本。另可[切换两项优化](matrix.html#ablation)查看交互影响。
-- [复核与交接](agents.html)介绍 OpenCodeReview 委托模式、重大决策和本地进度，并按检查结果组合交接示例。
+- [项目记忆](agents.html#memory)演示首次修复、改变决定、复测完成。查看 [Agent Notes](agents.html#notes) 和 [Agent State](agents.html#state) 的文件示例，再[组合交接摘要](agents.html#handoff)。
 - [版本演进](history.html)按阶段解释取舍，支持搜索版本号、日期、变更与提交缩写。
 - [升级说明](release-notes.md)列出旧接口的替换方式。
 

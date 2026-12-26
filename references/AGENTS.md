@@ -2,7 +2,7 @@
 > L2 | Parent: ../AGENTS.md
 
 - `adaptive-verification-protocol.md` — 说明工具禁用后的宿主复核和独立证据。
-- `agent-notes-contract.md` — 分层存量记录、扁平记录和归档约束
+- `agent-notes-contract.md` — 日期笔记替代链、工作树摘要和本机证据边界。
 - `benchmark-run-result.schema.json` — 配置与样例 benchmark run result schema
 - `completion-evidence.schema.json` — 约束手工证据和 CI 版本、提交与时间字段。
 - `coordination-handoff-templates.md` — 跨会话说明授权、证据、阻塞与下一步。

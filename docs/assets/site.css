@@ -1,6 +1,6 @@
 /*
  * [INPUT]: 六页的语义标签、导航状态和系统动效偏好。
- * [OUTPUT]: 定义字体、颜色、布局、交互控件和窄屏导航。
+ * [OUTPUT]: 定义共享布局、项目记忆时间线和窄屏导航。
  * [POS]: 文档站共享样式。首页装置与演示另见 home.css。
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
@@ -81,7 +81,8 @@ h3 { font-size:clamp(19px,1.65vw,24px);line-height:1.45;letter-spacing:-.018em;f
 .cmdbar { display:flex;justify-content:space-between;align-items:center;color:#bac9e4;font:12px var(--mono);letter-spacing:1.1px }
 .cmdbar button { font:500 13px "PingFang SC",sans-serif;padding:0;min-height:36px;letter-spacing:0 }
 .cmdbar .copy:hover { color:white }
-code { display:block;margin-top:12px;font:14px/1.9 var(--mono);overflow-wrap:anywhere;user-select:all }
+code { font-family:var(--mono);overflow-wrap:anywhere }
+.command code { display:block;margin-top:12px;font:14px/1.9 var(--mono);overflow-wrap:anywhere;user-select:all }
 footer { border-top:1px solid var(--line);color:var(--muted);background:#fafbfe }
 footer .wrap { min-height:104px;display:flex;gap:24px;align-items:center;font-size:13px }
 footer .brand { font-size:19px;color:var(--ink);letter-spacing:-.8px;gap:5px }
@@ -291,3 +292,57 @@ tr:last-child td { color:var(--blue-ink);font-weight:650 }
 }
 
 @media(max-width:365px) { .tag { display:none } }
+
+/* --- 项目记忆 --- */
+.memory .mast-grid { gap:6%;grid-template-columns:minmax(0,44fr) minmax(0,56fr) }
+.memory h1 span,.memory-key a { color:var(--blue-ink) }
+.memory-key { margin-top:26px;display:grid;gap:14px }
+.memory-key div { display:flex;align-items:baseline;gap:14px;flex-wrap:wrap }
+.memory-key dt { font:600 15px var(--mono) }
+.memory-key dd { color:var(--body);font-size:15px }
+.memory-key a:hover { text-decoration:underline }
+.memory-link .next { white-space:nowrap }
+.record-label,.note-chain li,.task-line { display:flex;align-items:center;justify-content:space-between;gap:10px }
+.record-label { font:600 14px var(--mono);color:var(--blue-ink) }
+.record-label code { color:var(--muted);font-size:13px;font-weight:400 }
+.note-chain { margin:12px 0 18px;padding:0 0 18px;border-bottom:1px solid var(--line);list-style:none }
+.note-chain li { position:relative;line-height:1.6;padding:6px 0 6px 22px;font-size:15px }
+.note-chain li::before { content:"";position:absolute;left:0;top:calc(50% - 4px);width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 4px var(--light) }
+.note-chain li.previous { color:var(--muted) }
+.note-chain li.previous::before { background:#b1bfd4;box-shadow:none }
+.note-chain li.previous::after { content:"";position:absolute;left:3px;top:calc(50% + 5px);height:calc(100% - 12px);width:2px;background:var(--line) }
+.note-chain small,.task-line strong { font-size:13px;font-weight:560;color:#07684d;background:#e6f8ef;border-radius:6px;padding:4px 8px;white-space:nowrap }
+.previous small { background:#f0f3f8;color:var(--body) }
+.task-line { margin:14px 0;font-size:15px }
+.task-line code { font:600 14px var(--mono) }
+.task-line strong.stale { color:#934c00;background:#fff2d8 }
+#memory-outcome { margin-top:14px;min-height:6.9em }
+.memory-files { padding-block:clamp(44px,6vw,84px) }
+.memory-files p:not(.eyebrow) { margin-top:14px;color:var(--body);line-height:1.82 }
+.file-pair { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6%;margin-top:34px }
+.file-pair article { border-top:2px solid #bbcdfc;padding-top:23px;scroll-margin-top:20px }
+.file-pair h3 { margin-top:16px }
+.file-tree { margin-top:17px;display:grid;gap:10px;border-radius:12px;background:var(--paper);padding:20px;font:14px/1.55 var(--mono);overflow-wrap:anywhere }
+.file-tree b { color:var(--blue-ink) }
+.file-tree span { margin-left:6px;padding-left:18px;border-left:1px solid #b3c7ed }
+#memory-evidence { color:var(--body);font-size:14px;line-height:1.7 }
+.memory-files code,.steps code { font-size:.92em }
+@media(max-width:900px) {
+  .memory .mast-grid,.file-pair { grid-template-columns:minmax(0,1fr);gap:26px }
+  .memory-key { margin-top:18px;gap:10px }
+  .memory .mast-grid { padding-block:32px 44px }
+  .memory-key div { gap:8px }
+  .memory-key dt,.memory-key dd { font-size:14px }
+  .file-tree { font-size:13px;padding:16px }
+}
+@media(max-width:420px) {
+  .memory .widget { padding:17px }
+  .memory .widget-head { gap:6px }
+  .memory .picker button { font-size:13px;min-height:42px }
+  .memory h1 { font-size:clamp(32px,9vw,36px) }
+  .memory .lead,.memory-files p:not(.eyebrow) { font-size:15px }
+  .task-line,.note-chain li,.memory-key dt,.memory-key dd { font-size:13px }
+  .task-line strong,.note-chain small { font-size:12px;padding:3px 6px }
+  .file-tree { font-size:12px;padding:14px 10px }
+  .file-tree span { padding-left:10px }
+}

@@ -51,7 +51,7 @@ class CompletionEvidenceTests(unittest.TestCase):
         import subprocess
         script = Path(__file__).resolve().parents[1] / "scripts/verify_completion_evidence.py"
         self.payload["evidence_refs"] = ["result.txt"]
-        for folder, project_relative in [(".vidt/evidence/release", True), ("reports", False)]:
+        for folder in [".vidt/evidence/release", "reports", "artifacts/evidence/release"]:
             self.path = self.root / folder / "record.json"
             self.path.parent.mkdir(parents=True)
             artifact = self.root / "result.txt"
@@ -63,7 +63,7 @@ class CompletionEvidenceTests(unittest.TestCase):
                             path.write_text("OK", encoding="utf-8")
                         else:
                             path.unlink(missing_ok=True)
-                    allowed = at_root if project_relative else beside
+                    allowed = beside
                     self.assertEqual(self.allowed(), allowed)
                     result = subprocess.run([sys.executable, "-B", script, "--evidence", self.path],
                                             cwd=self.root, capture_output=True)

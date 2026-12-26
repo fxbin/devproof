@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 [INPUT]: 技能目录及快照目标。
-[OUTPUT]: 复制可分发内容，排除本地记忆和测试产物。
+[OUTPUT]: 复制可分发内容，排除私有点目录和测试产物，保留 .github。
 [POS]: 仅给本地基准建立新的隔离副本。
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 Copy filtered devproof snapshots for tests and workflows."""
@@ -21,7 +21,6 @@ IGNORED_DIR_NAMES = {
     ".pytest_cache",
     ".mypy_cache",
     ".ruff_cache",
-    ".vidt",
     ".agents",
 }
 IGNORED_FILE_SUFFIXES = {".pyc"}
@@ -32,7 +31,7 @@ def _should_ignore(relative_path: Path) -> bool:
     parts = relative_path.parts
     if any(part in IGNORED_DIR_NAMES for part in parts):
         return True
-    if any(part.startswith(".tmp-") for part in parts):
+    if any(part.startswith(".") and part != ".github" for part in parts):
         return True
     if parts[:2] in {("evals", "benchmark-results"), ("evals", "benchmark-results.json"),
                       ("evals", "benchmark-report.md")}:

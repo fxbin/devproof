@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 [INPUT]: 请求原文、引用屏蔽、动作否定和发布核验判断。
-[OUTPUT]: 返回精简资料建议或显式请求的 v9.3 只读视图。
+[OUTPUT]: 只返回资料列表、视图标识和只读声明。
 [POS]: 按需查询资料，日常开发直接执行。
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 """
@@ -167,20 +167,7 @@ TASK_NAME = re.compile(
 )
 
 
-# v9.3 的显式展示选项只投影主题，不包含任务执行或派单逻辑。
-TOPICS = {
-    "migration": ("migration.md",),
-    "measurement": ("iteration-protocol.md",),
-    "production": ("production-bound-delivery-protocol.md", "release-gate-playbook.md"),
-    "debugging": ("feedback-loop-first-protocol.md",),
-    "review": ("adaptive-verification-protocol.md", "delegated-review.md"),
-    "handoff": ("coordination-handoff-templates.md",),
-    "project-memory": ("project-memory.md",),
-    "engineering-principles": ("engineering-principles.md",),
-}
-
-
-def suggest(text: str, *, detailed: bool = False) -> dict:
+def suggest(text: str) -> dict:
     source = command_text(re.sub(r"(?<!`)`([a-z0-9_.+/-]+)`(?!`)", inline_name, text.lower()))
     source = TASK_NAME.sub(lambda m: (m[1] or m[2]) + "task-id", source)
     parts = actionable_clauses(source)
@@ -207,14 +194,8 @@ def suggest(text: str, *, detailed: bool = False) -> dict:
     methods = method_hints(parts, reads)
     if methods:
         reads.append("engineering-principles.md")
-    result = {"view": "reading-hints/v1", "advisory_only": True,
-              "next_read": ["references/" + name for name in reads]}
-    if detailed:
-        topic = next((key for key, names in TOPICS.items() if any(n in reads for n in names)), "direct")
-        result.update(view="reading-hints/v2", principles=methods, workflow_bundle=topic,
-                      intent_confirmation_required=False,
-                      checks={"harness_required": False, "team_engine_required": False, "acceptance_gates": []})
-    return result
+    return {"view": "reading-hints/v1", "advisory_only": True,
+            "next_read": ["references/" + name for name in reads]}
 
 
 def main():
@@ -223,11 +204,9 @@ def main():
         description="Optional reference lookup only. Does not inspect a repository or write logs.",
     )
     parser.add_argument("--text", required=True)
-    parser.add_argument("--view", choices=("summary", "full"), help="Include v9.3 advisory fields.")
-    parser.add_argument("--no-event-log", action="store_true", help="Request the v9.3 view. No view writes logs.")
     parser.add_argument("--pretty", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(suggest(args.text, detailed=bool(args.view or args.no_event_log)), indent=2 if args.pretty else None))
+    print(json.dumps(suggest(args.text), indent=2 if args.pretty else None))
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 """
 [INPUT]: 临时 Git 工作树、已采纳决策及任务快照。
-[OUTPUT]: 验证决定对齐、历史保护、任务续接与过期写入拦截。
+[OUTPUT]: 验证决定对齐、历史保护、本地证据隔离、任务续接与过期写入拦截。
 [POS]: 直接调用分发版入口和真实 Git。禁止访问外部服务。
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 """
@@ -229,17 +229,21 @@ class MemoryTests(unittest.TestCase):
         self.assertTrue(state["stale"])
         self.assertNotEqual(saved["revision"], state["revision"])
 
-    def test_legacy_checkpoint_is_readable_but_needs_recheck(self):
+    def test_missing_or_malformed_worktree_field_is_not_a_checkpoint(self):
         saved = self.save("a", "new", "--status", "done")
         path = self.root / saved["path"]
-        old = b"".join(line for line in path.read_bytes().splitlines(True)
-                       if not line.startswith(b"Worktree: "))
-        path.write_bytes(old)
-        result = self.command("show", "--task", "a")["state"]
-        self.assertTrue(result["stale"])
-        self.assertEqual(result["stale_reasons"], ["worktree_unknown"])
-        self.assertEqual(path.read_bytes(), old)
-        self.assertFalse(self.save("a", result["revision"])["stale"])
+        body = path.read_text(encoding="utf-8")
+        for value in ["", "Worktree: bad", "Worktree: " + "a" * 63]:
+            with self.subTest(value=value):
+                lines = body.splitlines()
+                lines[10:11] = [value] if value else []
+                path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+                before = path.read_bytes()
+                with self.assertRaisesRegex(ValueError, "worktree"):
+                    self.command("show", "--task", "a")
+                with self.assertRaises(ValueError):
+                    self.save("a", saved["revision"])
+                self.assertEqual(path.read_bytes(), before)
 
     def test_crlf_commit_and_index(self):
         (self.root / ".gitattributes").write_text("*.md -text\n")
@@ -258,23 +262,24 @@ class MemoryTests(unittest.TestCase):
             with self.subTest(graph=graph), self.assertRaises(ValueError):
                 notes.resolve(graph)
 
-    def test_existing_authority_and_legacy(self):
+    def test_existing_authority_is_preserved(self):
         adr = self.root / "docs/adr"
         adr.mkdir(parents=True)
         self.assertEqual(self.command("show")["sources"], ["docs/adr"])
         with self.assertRaisesRegex(ValueError, "existing decision source"):
             self.decide()
         self.assertFalse(self.folder.exists())
-        adr.rmdir()
-        legacy = self.folder / "implemented/architecture/2026-12-15-ocr.md"
-        legacy.parent.mkdir(parents=True)
-        legacy.write_text("# OCR\nStatus: implemented — 已采用\n")
-        self.assertTrue(self.command("show")["legacy"])
-        self.assertEqual(boundary.classify_path(self.root, legacy.relative_to(self.root).as_posix())[0],
-                         "durable-repository-truth")
+
+    def test_other_document_trees_are_not_adopted(self):
+        doc = self.folder / "group/nested/2026-12-15-ocr.md"
+        doc.parent.mkdir(parents=True)
+        doc.write_text("# Project document", encoding="utf-8")
+        self.assertFalse(notes.note_path(doc.relative_to(self.root).as_posix()))
+        self.assertNotEqual(boundary.classify_path(self.root, doc.relative_to(self.root).as_posix())[0],
+                            "durable-repository-truth")
         with self.assertRaises(ValueError):
             self.decide()
-        self.assertFalse((self.folder / "README.md").exists())
+        self.assertFalse((self.folder / notes.INDEX).exists())
 
     def test_tasks_survive_other_updates_and_reject_old_revision(self):
         a = self.save()
@@ -330,36 +335,24 @@ class MemoryTests(unittest.TestCase):
             self.assertEqual(verify_agent_notes.verify_agent_notes(repo_root=other)["note_count"], 0)
             self.assertFalse(guard.validate_agent_notes_if_present(other)["checked"])
 
-    def test_single_branch_archive_and_proposal(self):
-        import hashlib
-        first = self.folder / "archived/process/2026-12-01-a.md"
-        second = self.folder / "implemented/process/2026-12-02-b.md"
-        draft = self.folder / "proposed/process/2026-12-03-c.md"
-        for file in (first, second, draft):
-            file.parent.mkdir(parents=True)
-        original = "# A\nStatus: Implemented — ok\n"
-        first.write_text(original + "Archived: 2026-12-04\n")
-        second.write_text(original)
-        draft.write_text("Status: proposed — v1\n")
-        def manifest():
-            entries = [{"path": path.relative_to(self.folder).as_posix(), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
-                       for path in sorted(first.parent.glob("*.md"))]
-            (first.parent.parent / "manifest.json").write_text(json.dumps({"entries": entries}))
-        manifest()
-        base = self.commit()
-        self.git("checkout", "-qb", "feature")
-        second.rename(first.parent / second.name)
-        (first.parent / second.name).write_text(original + "Archived: 2026-12-05\n")
-        draft.write_text("Status: proposed — v2\n")
-        manifest()
-        head = self.commit()
-        self.git("checkout", "-q", "main")
-        draft.with_name("2026-12-04-d.md").write_text("Status: proposed — other\n")
-        target = self.commit()
-        _, changes = boundary.collect_changes(self.root, target, head)
-        boundary.check_branch_notes(self.root, base, head, changes, target)
-        with self.assertRaisesRegex(ValueError, "invalid legacy status"):
-            notes.validate({second.relative_to(self.folder).as_posix(): "Status: rejected — no\n\nStatus: implemented\n"})
+    def test_nested_paths_have_no_history_exceptions(self):
+        for path in ("proposed/process/2026-12-01-a.md", "archived/manifest.json", "unknown/a.md"):
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                notes.validate({path: "text"})
+            with self.assertRaises(ValueError):
+                boundary.protect_history({path: "text"}, {})
+
+    def test_only_explicit_flat_notes_are_resolved(self):
+        original = self.decide()
+        doc = self.folder / "documents/nested.md"
+        doc.parent.mkdir()
+        doc.write_text("unrelated", encoding="utf-8")
+        self.commit()
+        data = self.command("show")
+        self.assertNotIn("legacy", data)
+        self.assertEqual(data["active"], {"storage": original.name})
+        self.decide("--supersedes", original.name)
+        self.assertEqual(doc.read_text(encoding="utf-8"), "unrelated")
 
     def linked_notes(self):
         self.commit()
@@ -449,16 +442,13 @@ class MemoryTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "changed or deleted decision"):
             guard.validate_g1(self.root, 10)
 
-    def test_legacy_decision_cannot_be_rewritten(self):
-        legacy = self.folder / "implemented/architecture/2026-12-15-storage.md"
-        legacy.parent.mkdir(parents=True)
-        with self.assertRaisesRegex(ValueError, "legacy"):
+    def test_foreign_index_cannot_be_overwritten(self):
+        self.folder.mkdir(parents=True)
+        index = self.folder / notes.INDEX
+        index.write_text("# Team handbook", encoding="utf-8")
+        with self.assertRaises(ValueError):
             self.decide()
-        legacy.write_text("# 存储\nStatus: implemented — 已采用\n")
-        self.commit()
-        legacy.write_text("# 新存储\nStatus: implemented — 已采用\n")
-        with self.assertRaisesRegex(ValueError, "changed or deleted decision"):
-            self.command("check")
+        self.assertEqual(index.read_text(encoding="utf-8"), "# Team handbook")
 
     def test_unowned_and_ignored_files(self):
         self.state.mkdir(parents=True)
@@ -479,6 +469,18 @@ class MemoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "tracked"):
             self.command("check")
         self.assertFalse(boundary.evaluate_gate(self.root, [{"path": path}], {path: {"rationale": "test"}})["passed"])
+
+    def test_raw_evidence_stays_local_even_with_promotion(self):
+        path = ".agents/evidence/raw.json"
+        target = self.root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("{}", encoding="utf-8")
+        self.git("add", "-f", path)
+        with self.assertRaisesRegex(ValueError, "tracked"):
+            self.command("check")
+        for filename in (path, "nested/" + path):
+            result = boundary.evaluate_gate(self.root, [{"path": filename}], {filename: {"rationale": "test"}})
+            self.assertFalse(result["passed"])
 
     def test_paths_and_links(self):
         with self.assertRaises(ValueError):

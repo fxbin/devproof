@@ -1,5 +1,5 @@
 # [INPUT]: 临时仓库、关联工作树和历史笔记。
-# [OUTPUT]: 验证 Git 检查、决策历史和旧流程退出。
+# [OUTPUT]: 验证 Git 检查、本地证据、决策历史和旧流程退出。
 # [POS]: 独立运行 Git 与决策边界测试。
 # [PROTOCOL]: Update this header on change, then check AGENTS.md
 from contextlib import contextmanager
@@ -14,6 +14,7 @@ SKILL_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SKILL_DIR / "scripts"))
 import git_workflow_guardrail as guardrail
 import verify_agent_notes
+import agent_notes
 
 
 def git(*args: str, cwd: Path) -> subprocess.CompletedProcess[str]:
@@ -152,230 +153,106 @@ class GuardrailTests(unittest.TestCase):
 
 
 class AgentNotesContractTests(unittest.TestCase):
-    def test_missing_notes_tree_is_ok(self) -> None:
-        report = verify_agent_notes.verify_agent_notes(
-            state_root=Path(self.enterContext(tempfile.TemporaryDirectory()))
-        )
+    def setUp(self):
+        self.root = Path(self.enterContext(make_tempdir()))
+        git("init", "--template=", "-q", "-b", "main", cwd=self.root)
+        configure_repo(self.root)
+        self.folder = self.root / agent_notes.NOTES
+
+    def verify(self):
+        return verify_agent_notes.verify_agent_notes(repo_root=self.root)
+
+    def write_note(self):
+        self.folder.mkdir(parents=True)
+        path = self.folder / "2026-12-15-cache.md"
+        body = agent_notes.make_note("cache", "缓存", None, ("查询", "本地", "缓存", "复测"))
+        path.write_text(body, encoding="utf-8")
+        (self.folder / agent_notes.INDEX).write_text(agent_notes.render_index({path.name: body}), encoding="utf-8")
+        return path
+
+    def test_missing_notes_tree_is_ok(self):
+        report = self.verify()
         self.assertTrue(report["ok"])
-        self.assertEqual(0, report["note_count"])
-        self.assertIn(".agents/notes", report["notes_root"])
+        self.assertEqual(report["note_count"], 0)
+        self.assertFalse(self.folder.exists())
 
-    def test_valid_note_passes_and_broken_link_fails(self) -> None:
-        with make_tempdir() as tempdir:
-            root = Path(tempdir)
-            note_dir = root / ".agents" / "notes" / "implemented" / "process"
-            note_dir.mkdir(parents=True)
-            good = note_dir / "2026-09-26-sample-decision.md"
-            good.write_text(
-                "# Agent Note: Sample\n\nStatus: implemented\n\n## Decision\nok\n",
-                encoding="utf-8",
-            )
-            report = verify_agent_notes.verify_agent_notes(state_root=root)
-            self.assertTrue(report["ok"], report["problems"])
-            bad = note_dir / "2026-09-26-bad-link.md"
-            bad.write_text(
-                "# Agent Note: Bad\n\nStatus: implemented\n\n"
-                "See [missing](../../missing-doc.md).\n",
-                encoding="utf-8",
-            )
-            report = verify_agent_notes.verify_agent_notes(state_root=root)
-            self.assertFalse(report["ok"])
-            self.assertTrue(any("broken link" in p for p in report["problems"]))
+    def test_valid_note_and_invalid_replacement_link(self):
+        path = self.write_note()
+        self.assertEqual(self.verify()["note_count"], 1)
+        path.write_text(agent_notes.make_note("cache", "查询", "2026-12-11-missing.md",
+                                              ("查询", "本地", "缓存", "复测")), encoding="utf-8")
+        self.assertFalse(self.verify()["ok"])
 
-    def test_path_and_status_and_index_rules(self) -> None:
-        with make_tempdir() as tempdir:
-            root = Path(tempdir)
-            notes = root / ".agents" / "notes"
-            (notes / "implemented" / "process").mkdir(parents=True)
-            (notes / "INDEX.md").write_text("nope\n", encoding="utf-8")
-            bad_name = notes / "implemented" / "process" / "sample.md"
-            bad_name.write_text("Status: implemented\n", encoding="utf-8")
-            no_status = notes / "implemented" / "process" / "2026-09-26-no-status.md"
-            no_status.write_text("# Agent Note: X\n\n## Decision\ny\n", encoding="utf-8")
-            bad_class = notes / "implemented" / "made-up-class"
-            bad_class.mkdir()
-            (bad_class / "2026-09-26-thing.md").write_text(
-                "Status: implemented\n", encoding="utf-8"
-            )
-            report = verify_agent_notes.verify_agent_notes(state_root=root)
-            self.assertFalse(report["ok"])
-            joined = "\n".join(report["problems"])
-            self.assertIn("INDEX.md is forbidden", joined)
-            self.assertIn("invalid file name", joined)
-            self.assertIn("missing Status", joined)
-            self.assertIn("unknown class", joined)
+    def test_unrecognized_file_is_rejected(self):
+        self.write_note()
+        (self.folder / "extra.md").write_text("bad", encoding="utf-8")
+        self.assertFalse(self.verify()["ok"])
 
-    def test_worktree_shadow_notes_tree_fails_closed(self) -> None:
-        with make_tempdir() as tempdir:
-            root = Path(tempdir)
-            execution = root / "linked"
-            (execution / ".agents" / "notes" / "implemented").mkdir(parents=True)
-            report = verify_agent_notes.verify_agent_notes(
-                repo_root=execution,
-                state_root=root,
-            )
-            # resolve_repository_roots on a non-git path falls back to execution
-            # root; force the shadow comparison via explicit roots.
-            if report["execution_root"] != report["state_root"]:
-                self.assertFalse(report["ok"])
-                self.assertTrue(any("second notes tree" in p for p in report["problems"]))
+    def test_missing_index_is_rejected(self):
+        self.write_note()
+        (self.folder / agent_notes.INDEX).unlink()
+        self.assertFalse(self.verify()["ok"])
 
-    def test_vidt_pointer_missing_is_warning_not_failure(self) -> None:
-        with make_tempdir() as tempdir:
-            root = Path(tempdir)
-            note_dir = root / ".agents" / "notes" / "implemented" / "verification"
-            note_dir.mkdir(parents=True)
-            (note_dir / "2026-09-26-local-pointer.md").write_text(
-                "# Agent Note: Local\n\nStatus: implemented\n\n"
-                "Evidence at `.vidt/evidence/completion-evidence.json`.\n\n"
-                "See [local](../../../.vidt/evidence/completion-evidence.json).\n",
-                encoding="utf-8",
-            )
-            report = verify_agent_notes.verify_agent_notes(state_root=root)
-            self.assertTrue(report["ok"], report["problems"])
-            self.assertTrue(any("local state pointer" in w for w in report["warnings"]))
-            # Untracked is not the same as ignored; only absence of tracking is required.
+    def test_staged_local_state_is_rejected(self):
+        folder = self.root / agent_notes.STATE
+        folder.mkdir(parents=True)
+        (folder / "current.md").write_text("progress", encoding="utf-8")
+        git("add", "-f", "--", agent_notes.STATE, cwd=self.root)
+        self.assertFalse(self.verify()["ok"])
+        with self.assertRaisesRegex(RuntimeError, "Local task state"):
+            guardrail.validate_g1(self.root, 10)
 
-    def test_tracked_vidt_fails_closed(self) -> None:
-        with make_tempdir() as tempdir:
-            root = Path(tempdir)
-            subprocess.run(["git", "init"], cwd=str(root), check=True, capture_output=True)
-            (root / ".vidt" / "metrics").mkdir(parents=True)
-            (root / ".vidt" / "metrics" / "decision-log.jsonl").write_text("{}\n", encoding="utf-8")
-            subprocess.run(["git", "add", "-f", ".vidt"], cwd=str(root), check=True, capture_output=True)
-            report = verify_agent_notes.verify_agent_notes(repo_root=root, state_root=root)
-            self.assertFalse(report["ok"])
-            self.assertTrue(any("must not be git-tracked" in p for p in report["problems"]))
+    def test_forced_raw_evidence_is_rejected(self):
+        folder = self.root / ".agents/evidence"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "raw.json").write_text("{}", encoding="utf-8")
+        git("add", "-f", "--", ".agents/evidence", cwd=self.root)
+        with self.assertRaisesRegex(RuntimeError, "evidence"):
+            guardrail.validate_g1(self.root, 10)
 
-    def test_git_guardrail_g1_verifies_agent_notes_only_when_present_and_blocks_staged_vidt(self) -> None:
-        with make_tempdir() as tempdir:
-            root = Path(tempdir)
-            subprocess.run(["git", "init"], cwd=str(root), check=True, capture_output=True)
-            subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=str(root), check=True, capture_output=True)
-            subprocess.run(["git", "config", "user.name", "Test User"], cwd=str(root), check=True, capture_output=True)
-            (root / "README.md").write_text("# init\n", encoding="utf-8")
-            subprocess.run(["git", "add", "README.md"], cwd=str(root), check=True, capture_output=True)
-            subprocess.run(["git", "commit", "-m", "chore: init"], cwd=str(root), check=True, capture_output=True)
-            (root / "app.py").write_text("print('ok')\n", encoding="utf-8")
-            subprocess.run(["git", "add", "app.py"], cwd=str(root), check=True, capture_output=True)
+    def test_git_guardrail_checks_actual_index(self):
+        (self.root / "app.py").write_text("pass", encoding="utf-8")
+        git("add", "--", "app.py", cwd=self.root)
+        self.assertFalse(guardrail.validate_agent_notes_if_present(self.root)["checked"])
+        path = self.write_note()
+        self.assertEqual(guardrail.validate_agent_notes_if_present(self.root)["note_count"], 1)
+        git("add", "--", agent_notes.NOTES, cwd=self.root)
+        path.unlink()
+        with self.assertRaisesRegex(RuntimeError, "changed or deleted"):
+            guardrail.validate_g1(self.root, 10)
 
-            # 1) No .agents/notes -> zero-overhead skip
-            stage_res = guardrail.validate_stage(repo=root, stage="G1", commit_message=None, max_staged_files=20)
-            self.assertEqual({"checked": False, "ok": True}, stage_res["details"]["agent_notes"])
-
-            # 2) Staged .vidt -> blocked by G1
-            (root / ".vidt" / "metrics").mkdir(parents=True)
-            (root / ".vidt" / "metrics" / "decision-log.jsonl").write_text("{}\n", encoding="utf-8")
-            subprocess.run(["git", "add", "-f", ".vidt/metrics/decision-log.jsonl"], cwd=str(root), check=True, capture_output=True)
-            with self.assertRaisesRegex(RuntimeError, r"Local task state must not be git-staged"):
-                guardrail.validate_stage(repo=root, stage="G1", commit_message=None, max_staged_files=20)
-            subprocess.run(["git", "rm", "--cached", ".vidt/metrics/decision-log.jsonl"], cwd=str(root), check=True, capture_output=True)
-
-            # 3) Broken .agents/notes -> fail closed
-            note_dir = root / ".agents" / "notes" / "implemented" / "process"
-            note_dir.mkdir(parents=True)
-            bad_note = note_dir / "2026-11-15-broken-note.md"
-            bad_note.write_text("# Agent Note: Broken\n\nStatus: implemented\n\nSee [missing](../../missing.md).\n", encoding="utf-8")
-            with self.assertRaisesRegex(RuntimeError, r"Agent Notes check failed.*broken link"):
-                guardrail.validate_stage(repo=root, stage="G1", commit_message=None, max_staged_files=20)
-
-            # 4) Valid .agents/notes -> checked and passes
-            bad_note.write_text("# Agent Note: Valid\n\nStatus: implemented — keep guardrail simple\n\n## Decision\nok\n", encoding="utf-8")
-            stage_ok = guardrail.validate_stage(repo=root, stage="G1", commit_message=None, max_staged_files=20)
-            self.assertTrue(stage_ok["details"]["agent_notes"]["checked"])
-            self.assertEqual(1, stage_ok["details"]["agent_notes"]["note_count"])
-
-    def test_cli_requires_explicit_target_repo(self) -> None:
-        script = SKILL_DIR / "scripts" / "verify_agent_notes.py"
-        proc = subprocess.run(
-            [sys.executable, str(script), "--pretty"],
-            capture_output=True,
-            text=True,
-        )
-        self.assertEqual(1, proc.returncode)
-        self.assertIn("--repo-root", proc.stdout + proc.stderr)
-
-    def test_unexpected_root_entries_and_status_mismatch_fail(self) -> None:
-        with make_tempdir() as tempdir:
-            root = Path(tempdir)
-            notes = root / ".agents" / "notes"
-            (notes / "unexpected").mkdir(parents=True)
-            (notes / "unexpected" / "2026-09-26-stray.md").write_text(
-                "Status: implemented\n", encoding="utf-8"
-            )
-            (notes / "proposed" / "process").mkdir(parents=True)
-            (notes / "proposed" / "process" / "2026-09-26-wrong-status.md").write_text(
-                "# Agent Note: X\n\nStatus: implemented\n", encoding="utf-8"
-            )
-            report = verify_agent_notes.verify_agent_notes(state_root=root)
-            self.assertFalse(report["ok"])
-            joined = "\n".join(report["problems"])
-            self.assertIn("unexpected entry at notes root", joined)
-            self.assertIn("does not match lifecycle", joined)
+    def test_cli_requires_only_explicit_repository(self):
+        for args in ([], ["--state-root", str(self.root)], ["--repo-root", str(self.root), "--state-root", str(self.root)]):
+            result = subprocess.run([sys.executable, "-B", verify_agent_notes.__file__, *args], capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(self.folder.exists())
 
     @unittest.skipUnless(CAN_CREATE_SYMLINKS, "symlink creation needs privileges on this OS")
-    def test_notes_root_symlink_fails(self) -> None:
-        with make_tempdir() as tempdir:
-            root = Path(tempdir)
-            real = root / "real-notes"
-            (real / "implemented" / "process").mkdir(parents=True)
-            (real / "implemented" / "process" / "2026-09-26-ok.md").write_text(
-                "Status: implemented\n", encoding="utf-8"
-            )
-            link = root / ".agents"
-            link.mkdir()
-            (link / "notes").symlink_to(real, target_is_directory=True)
-            report = verify_agent_notes.verify_agent_notes(state_root=root)
-            self.assertFalse(report["ok"])
-            self.assertTrue(any("symlink" in p for p in report["problems"]))
+    def test_notes_root_symlink_fails(self):
+        outside = self.root / "other"
+        outside.mkdir()
+        self.folder.parent.mkdir()
+        self.folder.symlink_to(outside, target_is_directory=True)
+        self.assertFalse(self.verify()["ok"])
 
-    def test_manifest_lists_deleted_archived_note(self) -> None:
-        with make_tempdir() as tempdir:
-            root = Path(tempdir)
-            archived = root / ".agents" / "notes" / "archived" / "process"
-            archived.mkdir(parents=True)
-            (root / ".agents" / "notes" / "archived" / "manifest.json").write_text(
-                json.dumps(
-                    {
-                        "entries": [
-                            {
-                                "path": "archived/process/2026-01-01-gone.md",
-                                "sha256": "a" * 64,
-                            }
-                        ]
-                    }
-                ),
-                encoding="utf-8",
-            )
-            report = verify_agent_notes.verify_agent_notes(state_root=root)
-            self.assertFalse(report["ok"])
-            self.assertTrue(
-                any("missing on disk" in p for p in report["problems"]),
-                report["problems"],
-            )
+    @unittest.skipUnless(CAN_CREATE_SYMLINKS, "symlink creation needs privileges on this OS")
+    def test_nested_symlink_fails(self):
+        self.write_note()
+        (self.folder / "hidden").symlink_to(self.root, target_is_directory=True)
+        self.assertFalse(self.verify()["ok"])
 
-    def test_valid_archived_note_with_manifest_passes(self) -> None:
-        import hashlib as _hashlib
-        with make_tempdir() as tempdir:
-            root = Path(tempdir)
-            archived = root / ".agents" / "notes" / "archived" / "process"
-            archived.mkdir(parents=True)
-            note = archived / "2026-01-01-frozen-note.md"
-            note.write_text(
-                "# Agent Note: Frozen\n\nStatus: implemented\nArchived: 2026-01-02\n\n## Decision\nok\n",
-                encoding="utf-8",
-            )
-            digest = _hashlib.sha256(note.read_bytes()).hexdigest()
-            rel = "archived/process/2026-01-01-frozen-note.md"
-            (root / ".agents" / "notes" / "archived" / "manifest.json").write_text(
-                json.dumps({"entries": [{"path": rel, "sha256": digest}]}),
-                encoding="utf-8",
-            )
-            report = verify_agent_notes.verify_agent_notes(state_root=root)
-            self.assertTrue(report["ok"], report["problems"])
+    def test_linked_worktree_cannot_track_progress(self):
+        git("commit", "--allow-empty", "-qm", "init", cwd=self.root)
+        linked = self.root / "linked"
+        git("worktree", "add", "-b", "wip", str(linked), cwd=self.root)
+        state = linked / agent_notes.STATE
+        state.mkdir(parents=True)
+        (state / "current.md").write_text("progress", encoding="utf-8")
+        git("add", "-f", "--", agent_notes.STATE, cwd=linked)
+        self.assertFalse(verify_agent_notes.verify_agent_notes(repo_root=linked)["ok"])
 
     def test_nonexistent_repo_root_fails_closed(self) -> None:
-        missing = Path("/tmp/definitely-missing-repo-root-vidt")
+        missing = Path("/tmp/definitely-missing-devproof-repo")
         report = verify_agent_notes.verify_agent_notes(repo_root=missing)
         self.assertFalse(report["ok"])
         self.assertTrue(any("does not exist" in p for p in report["problems"]))
@@ -387,56 +264,6 @@ class AgentNotesContractTests(unittest.TestCase):
         )
         self.assertEqual(1, proc.returncode)
         self.assertIn("does not exist", proc.stdout + proc.stderr)
-
-    @unittest.skipUnless(CAN_CREATE_SYMLINKS, "symlink creation needs privileges on this OS")
-    def test_class_directory_symlink_is_rejected(self) -> None:
-        with make_tempdir() as tempdir:
-            root = Path(tempdir)
-            outside = root / "outside"
-            (outside / "x").mkdir(parents=True)
-            (outside / "2026-09-26-escape.md").write_text(
-                "Status: implemented\n", encoding="utf-8"
-            )
-            notes = root / ".agents" / "notes"
-            (notes / "implemented").mkdir(parents=True)
-            (notes / "implemented" / "process").symlink_to(outside, target_is_directory=True)
-            report = verify_agent_notes.verify_agent_notes(state_root=root)
-            self.assertFalse(report["ok"])
-            self.assertTrue(any("symlink" in p for p in report["problems"]))
-
-    def test_execution_branch_staged_vidt_is_rejected(self) -> None:
-        with make_tempdir() as tempdir:
-            root = Path(tempdir)
-            subprocess.run(["git", "init"], cwd=str(root), check=True, capture_output=True)
-            subprocess.run(
-                ["git", "config", "user.email", "t@t"],
-                cwd=str(root), check=True, capture_output=True,
-            )
-            subprocess.run(
-                ["git", "config", "user.name", "t"],
-                cwd=str(root), check=True, capture_output=True,
-            )
-            (root / "README").write_text("x\n", encoding="utf-8")
-            subprocess.run(["git", "add", "README"], cwd=str(root), check=True, capture_output=True)
-            subprocess.run(
-                ["git", "commit", "-m", "init"],
-                cwd=str(root), check=True, capture_output=True,
-            )
-            # linked worktree with staged .vidt, main index clean
-            linked = root / "linked"
-            subprocess.run(
-                ["git", "worktree", "add", "-b", "wip", str(linked)],
-                cwd=str(root), check=True, capture_output=True,
-            )
-            (linked / ".vidt" / "metrics").mkdir(parents=True)
-            (linked / ".vidt" / "metrics" / "decision-log.jsonl").write_text("{}\n", encoding="utf-8")
-            subprocess.run(
-                ["git", "add", "-f", ".vidt"],
-                cwd=str(linked), check=True, capture_output=True,
-            )
-            report = verify_agent_notes.verify_agent_notes(repo_root=linked)
-            self.assertFalse(report["ok"], report["problems"])
-            self.assertTrue(any("git-tracked" in p for p in report["problems"]))
 
     def test_retired_workflow_extras_are_unavailable(self):
         import agent_notes

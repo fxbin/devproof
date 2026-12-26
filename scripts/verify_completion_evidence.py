@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # [INPUT]: 本地完成记录，可选的可信版本文件和提交 SHA。
 # [OUTPUT]: 报告完成范围、记录冲突和 CI 身份错配。
-# [POS]: 按记录布局限定引用根目录。独立命令与发布核验共用。
+# [POS]: 所有相对引用只从证据文件所在目录解析。独立命令与发布核验共用。
 # [PROTOCOL]: Update this header on change, then check AGENTS.md
 """Verify completion evidence before done/ready/handoff claims."""
 
@@ -181,10 +181,7 @@ def evaluate_completion_evidence(
 ) -> dict[str, object]:
     resolved_evidence = evidence_path.resolve()
     repo_root = resolved_evidence.parent
-    # v9.3 的显式发布记录按项目根目录解析。绝不跨目录试探同名文件。
-    if repo_root.parts[-3:] == (".vidt", "evidence", "release"):
-        repo_root = repo_root.parents[2]
-    evidence_rel = resolved_evidence.relative_to(repo_root).as_posix()
+    evidence_rel = resolved_evidence.name
 
     payload = load_completion_evidence(resolved_evidence)
     result = payload.get("result", {})

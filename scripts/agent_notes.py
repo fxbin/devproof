@@ -1,49 +1,22 @@
 """
-[INPUT]: 项目决策目录中的 Markdown，或指定提交中的同名文件。
-[OUTPUT]: 校验替代关系，按主题推导生效记录并生成可读索引。
-[POS]: 供项目记忆与合并检查共用。只解析与校验内容，不生成工作流路径。
+[INPUT]: 决策目录第一层的日期笔记和索引，或指定提交中的同名文件。
+[OUTPUT]: 校验替代关系，生成生效索引，界定进度和原始证据目录。
+[POS]: 供项目记忆与合并检查共用。只解析同主题追加链。
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 """
 from datetime import date
 from pathlib import PurePosixPath
 import re
 import os
-import hashlib
-import json
 
 NOTES = ".agents/notes"
 STATE = ".agents/state"
+LOCAL_DIRS = (STATE, ".agents/evidence")
 INDEX = "README.md"
 MARKER = "<!-- DevProof Agent Notes -->"
 SLUG = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 NAME = rf"[0-9]{{4}}-[0-9]{{2}}-[0-9]{{2}}-{SLUG}\.md"
-LEGACY = rf"(?:implemented|rejected|proposed|archived)/(?:architecture|process|scope|verification|risk|feature|bug-fix|simplification)/{NAME}"
 HEADINGS = ("决定", "依据", "放弃的方案", "影响与复议条件")
-
-
-STATUS_PREFIX = {
-    "proposed": ("proposed",),
-    "implemented": ("implemented",),
-    "rejected": ("rejected",),
-    "archived": ("implemented", "rejected"),
-}
-
-def frontmatter_fields(text: str) -> dict[str, str]:
-    fields: dict[str, str] = {}
-    for line in text.splitlines():
-        if not line or line.startswith("#") or line.startswith(" "):
-            if fields:
-                break
-            continue
-        if ":" not in line:
-            break
-        key, value = line.split(":", 1)
-        key = key.strip()
-        if key in {"Status", "Archived"}:
-            fields[key] = value.strip()
-        elif fields:
-            break
-    return fields
 
 
 def git_environment():
@@ -56,19 +29,14 @@ def require(ok, message):
         raise ValueError(message)
 
 
-# 仅用于防止旧项目的私有临时文件进入版本库。
-LEGACY_LOCAL = ".vidt"
-
-
 def local_state(path):
-    parts = PurePosixPath(path.lower()).parts
-    return LEGACY_LOCAL in parts or any(parts[i:i+2] == (".agents", "state") for i in range(len(parts)))
+    normalized = "/" + PurePosixPath(path.lower()).as_posix() + "/"
+    return any("/" + directory + "/" in normalized for directory in LOCAL_DIRS)
 
 
 def note_path(path):
     name = path.removeprefix(NOTES + "/")
-    return name != path and (name in (INDEX, "archived/manifest.json") or
-                             bool(re.fullmatch(NAME, name) or re.fullmatch(LEGACY, name)))
+    return name != path and (name == INDEX or bool(re.fullmatch(NAME, name)))
 
 
 def field(value):
@@ -137,33 +105,5 @@ def render_index(files):
 
 
 def validate(files):
-    if not files:
-        return
-    # 旧树保留原约定。只识别已知层级，拒绝混入新版平铺记录。
-    if files.keys() <= {INDEX} and not files.get(INDEX, "").startswith(MARKER):
-        return
-    if any("/" in key for key in files):
-        for key, text in files.items():
-            if key in (INDEX, "archived/manifest.json"):
-                continue
-            require(re.fullmatch(LEGACY, key), f"unexpected legacy path: {key}")
-            stage = key.split("/")[0]
-            fields = frontmatter_fields(text)
-            require(fields.get("Status", "").lower().startswith(STATUS_PREFIX[stage]), f"invalid legacy status: {key}")
-        archived = {k: v for k, v in files.items() if k.startswith("archived/") and k.endswith(".md")}
-        if archived or "archived/manifest.json" in files:
-            payload = json.loads(files.get("archived/manifest.json", "{}"))
-            require(isinstance(payload, dict) and isinstance(payload.get("entries"), list)
-                    and all(isinstance(x, dict) and isinstance(x.get("path"), str)
-                            and isinstance(x.get("sha256"), str) for x in payload["entries"]),
-                    "invalid archived manifest")
-            expected = {entry["path"]: entry["sha256"] for entry in payload["entries"]}
-            require(len(expected) == len(payload["entries"]), "duplicate archive entry")
-            require(archived.keys() == expected.keys(), "archived inventory mismatch")
-            for name, body in archived.items():
-                require(frontmatter_fields(body).get("Archived"), f"missing archive date: {name}")
-                require(expected[name] in {hashlib.sha256(data.encode()).hexdigest()
-                                          for data in (body, body.replace("\n", "\r\n"))},
-                        f"archived digest mismatch: {name}")
-        return
-    require(files.get(INDEX) == render_index(files), "missing or stale Agent Notes index")
+    if files:
+        require(files.get(INDEX) == render_index(files), "missing or stale Agent Notes index")

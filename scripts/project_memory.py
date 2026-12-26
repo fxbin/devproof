@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-[INPUT]: 指定工作树的 Git 变化、决策、任务进度和读取时的版本。
+[INPUT]: 当前工作树的 Git 摘要、决策索引和带修订号的任务快照。
 [OUTPUT]: 只读预览待对齐记录。按修订号追加决定或更新本地进度。
-[POS]: 决策读取主工作树，进度仅写任务工作树。
+[POS]: 决策读取主工作树，进度仅写任务工作树。拦截已跟踪的进度和原始证据。
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 """
 import argparse
@@ -46,15 +46,18 @@ def working_notes(root):
     if not folder.exists():
         return {}
     require(folder.is_dir(), "invalid notes root")
+    # 项目自己的子目录不进入决策链。没有本工具索引时不接管已有目录。
     files = {}
-    for path in folder.rglob("*"):
+    has_subdir = False
+    for path in folder.iterdir():
         require(not path.is_symlink(), "symlinks forbidden in Agent Notes")
-        if not path.is_dir():
-            if path.name == ".DS_Store":
-                continue
-            key = path.relative_to(folder).as_posix()
-            require(notes.note_path(notes.NOTES + "/" + key), f"unexpected note: {key}")
-            files[key] = text(path)
+        if path.is_dir():
+            has_subdir = True
+        elif path.name != ".DS_Store":
+            require(notes.note_path(notes.NOTES + "/" + path.name), f"unexpected note: {path.name}")
+            files[path.name] = text(path)
+    if has_subdir or notes.INDEX in files:
+        require(files.get(notes.INDEX, "").startswith(notes.MARKER + "\n"), "unmanaged notes directory")
     return files
 
 
@@ -66,10 +69,6 @@ def ensure_single_source(root, shared, *, preview=False):
     if not local:
         require(not staged and not baseline, "missing tracked copy of shared notes")
         require(not (root / notes.NOTES).exists(), "second notes tree is empty")
-        return {}
-    if any("/" in name for name in local):
-        require(local == staged == baseline, "second notes tree in execution worktree")
-        protect_history(local, shared)
         return {}
     protect_history(baseline, staged)
     protect_history(staged, local)
@@ -91,7 +90,7 @@ def ensure_single_source(root, shared, *, preview=False):
 
 def inspect(root, base=None, *, pending=None):
     require(Path(run_git(root, "rev-parse", "--show-toplevel")).resolve() == root, "specify the worktree root")
-    require(not run_git(root, "ls-files", "--", notes.STATE), "local task state is staged or tracked")
+    require(not run_git(root, "ls-files", "--", *notes.LOCAL_DIRS), "local task state or raw evidence is staged or tracked")
     branch = run_git(root, "branch", "--show-current") or "HEAD"
     try:
         head = resolve_commit(root, "HEAD")
@@ -101,11 +100,11 @@ def inspect(root, base=None, *, pending=None):
         head = None
     # 不将任务分支的 HEAD 当作主工作树决策的可信基准。
     from repository_paths import resolve_repository_roots
-    owner = Path(resolve_repository_roots(root)["state_root"])
+    owner = Path(resolve_repository_roots(root)["main_root"])
     files = working_notes(owner)
     additions = {}
     if owner != root:
-        require(not run_git(owner, "ls-files", "--", notes.STATE), "tracked state in main worktree")
+        require(not run_git(owner, "ls-files", "--", *notes.LOCAL_DIRS), "tracked state or raw evidence in main worktree")
         additions = ensure_single_source(root, files, preview=pending is not None)
     owner_head = resolve_commit(owner, "HEAD") if owner != root else head
     reference = resolve_commit(owner, base) if base else owner_head
@@ -117,18 +116,13 @@ def inspect(root, base=None, *, pending=None):
     protect_history(committed, staged)
     protect_history(staged, files)
     other = [name for name in SOURCES if safe(owner, name).is_dir() or safe(root, name).is_dir()]
-    legacy = any("/" in name for name in files) or any(
-        (owner / notes.NOTES / name).is_dir() for name in ("implemented", "rejected", "proposed", "archived")
-    )
-    if legacy:
-        require(not any(re.fullmatch(notes.NAME, name) for name in files), "mixed decision formats")
     if files:
         other.append(notes.NOTES)
-    active = {} if legacy else notes.resolve(files)[0]
+    active = notes.resolve(files)[0]
     info = {"notes_root": str(owner / notes.NOTES), "branch": branch, "head": head, "baseline": reference, "sources": other,
-            "legacy": legacy, "active": active, "pending": committed != files}
+            "active": active, "pending": committed != files}
     if additions:
-        require(not legacy and other in ([], [notes.NOTES]), "existing decision source; do not import")
+        require(other in ([], [notes.NOTES]), "existing decision source; do not import")
         pending.update(additions)
         contents = json.dumps([str(root), info, files, additions], sort_keys=True).encode()
         info["reconciliation"] = {"additions": sorted(additions),
@@ -164,8 +158,8 @@ def replace(path, body, marker):
 
 
 def append_note(root, files, info, args):
-    require(not info["legacy"] and info["sources"] in ([], [notes.NOTES]),
-            "reuse the existing decision source or legacy format; no parallel notes created")
+    require(info["sources"] in ([], [notes.NOTES]),
+            "reuse the existing decision source; no parallel notes created")
     topic = slug(args.topic)
     prev = info["active"].get(topic)
     require(prev == args.supersedes, "expected the current filename in --supersedes; refresh with show")
@@ -274,6 +268,8 @@ def read_task(root, info, task, worktree=None):
     require(body.startswith(f"{TASK_MARK}\n# {task}\n\n"), "unexpected task format")
     header = body.splitlines()
     require(len(header) >= 10 and header[3] == "Branch: " + info["branch"], "unexpected task branch")
+    require(len(header) > 10 and re.fullmatch(r"Worktree: (?:[a-f0-9]{64}|-)", header[10]),
+            "missing or invalid worktree digest")
     head = header[4].removeprefix("Commit: ")
     topic = header[7].removeprefix("Topic: ")
     recorded = header[8].removeprefix("Decision: ")
@@ -287,7 +283,7 @@ def read_task(root, info, task, worktree=None):
         reasons.append("head")
     if recorded != active or header[9] != "Digest: " + linked:
         reasons.append("decision")
-    if worktree == "-" or len(header) <= 10 or not re.fullmatch(r"Worktree: [a-f0-9]{64}", header[10]):
+    if worktree == "-" or header[10] == "Worktree: -":
         reasons.append("worktree_unknown")
     elif header[10] != "Worktree: " + worktree:
         reasons.append("worktree")

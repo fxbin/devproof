@@ -24,4 +24,4 @@ Use Python 3.11+ in the skill directory. Supply absolute paths for another proje
 | Does a measured gain hold? | `compare_benchmark_results.py --baseline BEFORE.json --candidate AFTER.json` |
 | Save an authorized local baseline | `register_benchmark_baseline.py --workspace OUTPUT --label NEW --report REPORT.json` |
 
-A complexity scan returns hints only. Acceptance fields cannot establish signer identities. The `release-gate` check in `verify_action.py` identifies requests for assessment only. For the package gate use the release playbook. For v9.3 advisory fields add `--view full` to the reading query. For authorized decision and progress writes see the [example](../assets/project-memory-example.md).
+A complexity scan returns hints only. Acceptance fields cannot establish signer identities. The `release-gate` check in `verify_action.py` identifies requests for assessment only. For the package gate use the release playbook. For authorized decision and progress writes see the [example](../assets/project-memory-example.md).
