@@ -18,6 +18,7 @@
     "<residual risk, or none>"
   ],
   "confidence_grade": "C",
+  "review": {"status": "unverified"},
   "worker_model": "<model name used for implementation, e.g. gpt-4o>",
   "verifier_model": "<model name used for review, e.g. claude-sonnet-4>",
   "same_model_self_review": false,

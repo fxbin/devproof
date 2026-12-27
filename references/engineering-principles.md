@@ -1,12 +1,21 @@
 <!--
-[INPUT]: 项目约束、实现选项、可复现实验和现有保护措施。
-[OUTPUT]: 给出方案依据、条件贡献或可安全简化的范围。
+[INPUT]: 目标、需求边界、授权顺序和可核实的工程约束。
+[OUTPUT]: 给出可评审的方案、验证计划或工程取舍依据。
 [POS]: 供设计、测量、排障与审查按需引用。无状态写入。
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 -->
 # Engineering principles
 
 Check active decisions first. Apply only relevant methods, in the requested order. Separate quoted examples, exclusions and actual work. An empty reading list never waives checks.
+
+## Requirements and solution design
+
+1. Establish who needs what outcome, the current problem, constraints, exclusions and observable success. Use available project facts. Ask only about choices that change the solution. Respect requests to confirm requirements before designing.
+2. Once the goal is clear, turn it into a proposal. Explain the recommended flow, affected components and data, what can be reused, and the main trade-off. Compare a viable alternative only when it changes the decision. Identify failure and recovery behavior where relevant.
+3. Give the implementation sequence and concrete acceptance scenarios, including one failure path. Separate assumptions and unresolved decisions from agreed requirements. A short proposal in chat is sufficient unless the user asks for another format.
+4. Stop at the requested checkpoint. A design-only request permits no implementation edits. Keep proposals out of confirmed decisions. If requirements change, revisit the affected design before coding. When execution is already authorized, show the proposal, implement within scope and report the actual checks.
+
+Example: A teacher wants a second browser tab to preserve finalized comments. Clarify whether simultaneous editing is required. For a single editor, propose checking the saved revision before overwriting. Keep both drafts on conflict and offer export or reload. Test two tabs editing the same student, a different student and a failed save. If simultaneous edits must merge, revisit the design before implementation.
 
 ## First principles
 

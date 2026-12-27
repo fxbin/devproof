@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-[INPUT]: Git 分支差异、根层决策链和明确保留的文件清单。
-[OUTPUT]: 列出临时文件和原始证据并拦截已接受决策的改写、删除和冲突。
+[INPUT]: Git 两端提交、根层决策链和按提交及文件对象核对的例外。
+[OUTPUT]: 区分工程文件和过程资料。拦截过期例外和已采纳决定的改写。
 [POS]: 按需审查合并范围，不修改 Git 暂存区。
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 """
@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import posixpath
 import re
 import subprocess
 from pathlib import Path, PurePosixPath
@@ -19,7 +20,7 @@ import agent_notes as notes
 
 DURABLE_CODE_SUFFIXES = {
     ".c", ".cc", ".cpp", ".cs", ".go", ".h", ".hpp", ".java", ".js",
-    ".jsx", ".kt", ".kts", ".m", ".mm", ".php", ".py", ".rb", ".rs",
+    ".mjs", ".cjs", ".jsx", ".kt", ".kts", ".m", ".mm", ".php", ".py", ".rb", ".rs",
     ".scala", ".sh", ".sql", ".swift", ".ts", ".tsx",
 }
 DURABLE_INFRA_SUFFIXES = {".tf", ".tfvars"}
@@ -103,7 +104,72 @@ def normalize_path(path: str) -> str:
     return str(PurePosixPath(path.replace("\\", "/"))) if path else ""
 
 
-def is_skill_durable_path(repo: Path, path: str) -> bool:
+def tracked_files(repo, revision):
+    """读取目标提交中的路径、模式和对象，避免受检出分支及本地改动影响。"""
+    entries = run_git(repo, "ls-tree", "-rz", "--full-tree", revision, keep_end=True)
+    result = {}
+    for entry in entries.split("\0"):
+        if entry:
+            meta, name = entry.split("\t", 1)
+            mode, _, oid = meta.split()
+            result[name] = (mode, oid)
+    return result
+
+
+def project_links(repo, tree, changed):
+    """只读提交中的入口。识别根指南和包脚本点名的输入，不执行工程代码。"""
+    def read(name):
+        mode, oid = tree.get(name, ("", ""))
+        if mode not in ("100644", "100755"):
+            return ""
+        try:
+            return run_git(repo, "cat-file", "blob", oid)
+        except UnicodeDecodeError:
+            return ""
+
+    links = set()
+    for name in ("README.md", "AGENTS.md"):
+        body = read(name)
+        for link in re.findall(r"\]\((?:\./)?([^()#?\s]+)(?:#[^)]*)?\)", body):
+            if link.startswith(("docs/", "examples/", "templates/")) and link.endswith((".md", ".json")):
+                links.add(link)
+        for line in body.splitlines():
+            if direct := re.match(r"^[-*] `?(docs/[\w./-]+\.md)`?(?:\s|$)", line):
+                links.add(direct[1])
+            if re.match(r"^[-*] `docs/`[：:]", line):
+                links.update("docs/" + s for s in re.findall(r"`([\w.-]+\.md)`", line))
+
+    # 只看受影响 JSON 所属的最近包。动态路径、变量与未登记脚本仍需人工确认。
+    packages = set()
+    for path in changed:
+        if path.endswith(".json") and not path.endswith("package.json"):
+            for folder in PurePosixPath(path).parents:
+                if (folder / "package.json").as_posix() in tree:
+                    packages.add(folder)
+                    break
+    for folder in packages:
+        try:
+            package = json.loads(read((folder / "package.json").as_posix()))
+        except ValueError:
+            continue
+        commands = package.get("scripts") if isinstance(package, dict) else None
+        if not isinstance(commands, dict):
+            continue
+        entries = {m for cmd in commands.values() if isinstance(cmd, str)
+                   for m in re.findall(r"(?:^|&&\s*)node\s+([\w./-]+\.[cm]?js)(?=\s|$)", cmd)}
+        for entry in entries:
+            script = folder / entry
+            if script.is_absolute() or ".." in script.parts:
+                continue
+            body = read(script.as_posix())
+            for match in re.finditer(r"""readFileSync\(\s*(?:resolve\(\s*)?['"]([\w./-]+\.json)['"]""", body):
+                links.add((folder / match[1]).as_posix())
+            for match in re.finditer(r"""new URL\(\s*['"]([\w./-]+\.json)['"]\s*,\s*import\.meta\.url\s*\)""", body):
+                links.add(posixpath.normpath(str(script.parent / match[1])))
+    return links
+
+
+def is_skill_durable_path(repo: Path, path: str, tree=None) -> bool:
     """Return true when a path lives in a durable package area under a SKILL.md root."""
     normalized = PurePosixPath(normalize_path(path))
     parts = normalized.parts
@@ -111,8 +177,11 @@ def is_skill_durable_path(repo: Path, path: str) -> bool:
         return False
 
     for index in range(len(parts)):
-        candidate_root = repo.joinpath(*parts[:index]) if index > 0 else repo
-        if not (candidate_root / "SKILL.md").is_file():
+        marker = "/".join((*parts[:index], "SKILL.md"))
+        if tree is None:
+            if not (repo / marker).is_file():
+                continue
+        elif tree.get(marker, ("",))[0] not in ("100644", "100755"):
             continue
         relative_parts = parts[index:]
         if not relative_parts:
@@ -124,7 +193,7 @@ def is_skill_durable_path(repo: Path, path: str) -> bool:
     return False
 
 
-def classify_path(repo: Path, path: str) -> tuple[str, str]:
+def classify_path(repo: Path, path: str, *, tree=None, links=()) -> tuple[str, str]:
     normalized = normalize_path(path)
     lower = normalized.lower()
     pure = PurePosixPath(normalized)
@@ -139,7 +208,9 @@ def classify_path(repo: Path, path: str) -> tuple[str, str]:
         if notes.note_path(normalized):
             return "durable-repository-truth", "project decision record"
         return "process-only", "unrecognized Agent Notes path"
-    if is_skill_durable_path(repo, normalized):
+    if ".agents" in parts_lower and not lower.startswith(".agents/skills/"):
+        return "process-only", "private project records"
+    if is_skill_durable_path(repo, normalized, tree):
         return "durable-repository-truth", "path is owned by a SKILL.md package durable area"
 
     if any(lower.startswith(prefix) for prefix in PROCESS_ONLY_PATH_PREFIXES):
@@ -148,6 +219,14 @@ def classify_path(repo: Path, path: str) -> tuple[str, str]:
     if any(pattern.search(basename) for pattern in PROCESS_ONLY_NAME_PATTERNS):
         return "process-only", "filename matches a transient planning/status artifact pattern"
 
+    if lower in (".gitignore", ".github/pull_request_template.md", "third_party_notices.md", "upstream.md"):
+        return "durable-repository-truth", "repository configuration"
+    if normalized in links and not parts_lower.intersection(
+            {"internal", "private", "evidence", "tmp", "secrets", "credentials", "logs", "local"}
+    ) and not any(part.startswith(".") for part in pure.parts) and not re.search(
+            r"(^|[_.-])(keys?|secret|credentials?|private|token|local|debug|dump)([_.-]|$)", basename
+    ):
+        return "durable-repository-truth", "declared project document or package input"
     if basename in DURABLE_ROOT_FILES or basename.startswith("readme."):
         return "durable-repository-truth", "recognized durable repository root contract"
 
@@ -185,24 +264,29 @@ def load_promotions(path: Path | None) -> dict[str, dict[str, str]]:
     data = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(data, dict):
         raise RuntimeError("Promotion file must contain a JSON object")
-    records = data.get("promotions", [])
+    revision = data.get("revision")
+    if not isinstance(revision, str) or not re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", revision):
+        raise RuntimeError("Expected full reviewed revision. Rerun the boundary check and review the file objects.")
+    records = data.get("promotions")
     if not isinstance(records, list):
         raise RuntimeError("Promotion file key 'promotions' must be a list")
 
     result: dict[str, dict[str, str]] = {}
-    required = ("path", "work_order_ref", "rationale", "owner", "verifier")
+    required = ("path", "blob", "rationale", "verifier")
     for index, raw in enumerate(records):
         if not isinstance(raw, dict):
             raise RuntimeError(f"Promotion record #{index + 1} must be an object")
-        missing = [key for key in required if not str(raw.get(key, "")).strip()]
+        missing = [key for key in required if not isinstance(raw.get(key), str) or not raw[key].strip()]
         if missing:
             raise RuntimeError(
                 f"Promotion record #{index + 1} missing required fields: {', '.join(missing)}"
             )
-        normalized = normalize_path(str(raw["path"]))
+        normalized = normalize_path(raw["path"])
+        if normalized != raw["path"] or normalized.startswith("/") or ".." in PurePosixPath(normalized).parts:
+            raise RuntimeError("Expected an exact repository-relative path")
         if normalized in result:
             raise RuntimeError(f"Duplicate promotion path: {normalized}")
-        result[normalized] = {key: str(raw[key]).strip() for key in required}
+        result[normalized] = {"revision": revision, **{key: raw[key] for key in required}}
     return result
 
 
@@ -242,12 +326,17 @@ def evaluate_gate(
     repo: Path,
     changes: Iterable[dict[str, str]],
     promotions: dict[str, dict[str, str]] | None = None,
+    *, revision: str | None = None,
 ) -> dict[str, object]:
     promotions = promotions or {}
     changed_artifacts: list[dict[str, object]] = []
     promotion_records: list[dict[str, str]] = []
     blocking_paths: list[str] = []
 
+    tree = tracked_files(repo, revision) if revision else None
+    changes = list(changes)
+    links = project_links(repo, tree, (item["path"] for item in changes)) if tree is not None else set()
+    reviewed = {}
     seen_paths: set[str] = set()
     for change in changes:
         path = normalize_path(str(change.get("path", "")))
@@ -259,9 +348,24 @@ def evaluate_gate(
 
         status = str(change.get("status", "M"))
         deleted = status.startswith("D")
-        artifact_class, rationale = classify_path(repo, path)
+        artifact_class, rationale = classify_path(repo, path, tree=tree, links=links)
+        mode, blob = tree.get(path, ("", "")) if tree is not None else ("", "")
+        if tree is not None and not deleted and mode not in ("100644", "100755"):
+            artifact_class, rationale = "process-only", "review non-regular file separately"
         promotion = promotions.get(path)
         if promotion is not None and not deleted and not notes.local_state(path):
+            # 例外仅说明文件用途。禁止跨分支借用、路径改名或模式变更。
+            prior = promotion.get("revision")
+            if not revision or not prior or mode not in ("100644", "100755"):
+                raise RuntimeError(f"Missing reviewed revision or regular file: {path}")
+            if prior not in reviewed:
+                if resolve_commit(repo, prior) != prior:
+                    raise RuntimeError("Expected an immutable commit")
+                if prior != revision:
+                    run_git(repo, "merge-base", "--is-ancestor", prior, revision)
+                reviewed[prior] = tree if prior == revision else tracked_files(repo, prior)
+            if reviewed[prior].get(path) != (mode, blob) or promotion.get("blob") != blob:
+                raise RuntimeError(f"Changed file or stale promotion: {path}. Review the current blob.")
             artifact_class = "promoted"
             rationale = f"explicit promotion: {promotion['rationale']}"
             promotion_records.append(promotion)
@@ -273,6 +377,7 @@ def evaluate_gate(
         item: dict[str, object] = {
             "path": path,
             "status": status,
+            "blob": blob or None,
             "class": artifact_class,
             "rationale": rationale,
             "merge_impact": "removal" if deleted else "present-in-merge-diff",
@@ -292,6 +397,7 @@ def evaluate_gate(
     verdict = "hold" if blocking_paths else "pass"
     return {
         "artifact_boundary_gate": {
+            "revision": revision,
             "changed_artifacts": changed_artifacts,
             "process_only_remaining_in_merge_diff": bool(blocking_paths),
             "blocking_paths": blocking_paths,
@@ -357,6 +463,19 @@ def check_branch_notes(repo, base, head, changes, target):
         notes.resolve(combined)
 
 
+def check_range(repo, base_ref, head_ref, promotion_file=None):
+    """命令行与 Git 合并前检查共用冻结的提交范围。"""
+    promotions = load_promotions(promotion_file)
+    head = resolve_commit(repo, head_ref)
+    target = resolve_commit(repo, base_ref)
+    merge_base, changes = collect_changes(repo, target, head)
+    check_branch_notes(repo, merge_base, head, changes, target)
+    result = evaluate_gate(repo, changes, promotions, revision=head)
+    result["artifact_boundary_gate"].update(base_ref=base_ref, head_ref=head_ref,
+                                            base_revision=target, merge_base=merge_base)
+    return result
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Classify branch artifacts before PR Ready / default-branch merge"
@@ -388,16 +507,7 @@ def main() -> None:
         head_ref = str(args.head_ref)
         base_ref = str(args.base_ref) if args.base_ref else detect_base_ref(repo, head_ref)
         promotion_file = Path(args.promotion_file).resolve() if args.promotion_file else None
-        promotions = load_promotions(promotion_file)
-        head = resolve_commit(repo, head_ref)
-        target = resolve_commit(repo, base_ref)
-        merge_base, changes = collect_changes(repo, target, head)
-        check_branch_notes(repo, merge_base, head, changes, target)
-        result = evaluate_gate(repo=repo, changes=changes, promotions=promotions)
-        gate = result["artifact_boundary_gate"]
-        gate["base_ref"] = base_ref
-        gate["head_ref"] = head_ref
-        gate["merge_base"] = merge_base
+        result = check_range(repo, base_ref, head_ref, promotion_file)
         exit_code = 0 if result["passed"] else 2
     except Exception as exc:
         result = {

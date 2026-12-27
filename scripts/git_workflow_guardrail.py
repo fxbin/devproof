@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-[INPUT]: Git 差异、工作树与项目决策。
+[INPUT]: Git 差异、工作树、项目决策与提交绑定的文件例外。
 [OUTPUT]: 按实际 Git 状态检查阶段，失败时只建议只读核对。
 [POS]: 按主工作树和当前工作树核验决策链、进度及证据隔离。
 [PROTOCOL]: Update this header on change, then check AGENTS.md
@@ -184,19 +184,11 @@ def validate_artifact_boundary(
 ) -> dict[str, object]:
     strategy = detect_repo_strategy(repo)
     base_ref = str(strategy["base_branch"])
-    promotions = boundary.load_promotions(promotion_file)
-    target = boundary.resolve_commit(repo, base_ref)
-    head = boundary.resolve_commit(repo, "HEAD")
-    merge_base, changes = boundary.collect_changes(repo, target, head)
     try:
-        boundary.check_branch_notes(repo, merge_base, head, changes, target)
+        result = boundary.check_range(repo, base_ref, "HEAD", promotion_file)
     except ValueError as exc:
         raise RuntimeError(f"Agent Notes check failed: {exc}") from exc
-    result = boundary.evaluate_gate(repo=repo, changes=changes, promotions=promotions)
     gate = result["artifact_boundary_gate"]
-    gate["base_ref"] = base_ref
-    gate["head_ref"] = "HEAD"
-    gate["merge_base"] = merge_base
     blocking_paths = [str(path) for path in gate.get("blocking_paths", [])]
     ensure(
         bool(result.get("passed")),

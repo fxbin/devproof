@@ -1,6 +1,6 @@
 <!--
 [INPUT]: 一个已确认的搜索缓存决策和跨会话任务示例。
-[OUTPUT]: 演示进度更新、关联决定对齐、代码变化与回归复核。
+[OUTPUT]: 演示进度更新、分支历史、决定对齐与复核。
 [POS]: 项目记忆示例。只在获准的目标仓库中调用。
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 -->
@@ -62,3 +62,7 @@ python3 -B scripts/project_memory.py --repo WORKTREE show --task search
 项目需要跨助手接续且已允许修改项目说明时，可在其 AGENTS.md 中加入以下提示。
 
 > 接手长期任务或改变既有约束时，先查 .agents/notes/ 的索引和对应决定，再核对 .agents/state/ 下本任务的最新进度。以当前代码和实际验证为准。决策变更另写笔记并引用前一条。任务状态只留本机。将原始证据放入已忽略的 `.agents/evidence/`。
+
+## 原分支删除后
+
+在原工作树执行 `python3 -B scripts/project_memory.py --repo WORKTREE show --task search`。若返回 `history_only`，检查 `history` 中的来源分支、提交和证据。多条同名记录分别展示。确认要在当前分支继续并获准记录后，再用 `--expect new` 保存本次核验结果。

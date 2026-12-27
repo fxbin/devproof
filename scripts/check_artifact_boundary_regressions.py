@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # [INPUT]: 临时 Git 分支及提交差异。
-# [OUTPUT]: 校验合并前的文件边界与决策记录。
+# [OUTPUT]: 校验合并文件边界和绑定提交的例外。
 # [POS]: 直接调用同包检查器，离线回归不访问远端。
 # [PROTOCOL]: Update this header on change, then check AGENTS.md
 """Permanent regression checks for the artifact-boundary guardrail."""
@@ -70,26 +70,6 @@ def run() -> dict[str, object]:
             ambiguous["artifact_boundary_gate"]["verdict"] == "hold",
         )
 
-        promotion = {
-            "notes/idea.md": {
-                "path": "notes/idea.md",
-                "work_order_ref": "issue #123",
-                "rationale": "approved long-lived operating contract",
-                "owner": "platform-team",
-                "verifier": "independent-reviewer",
-            }
-        }
-        promoted = guardrail.evaluate_gate(
-            repo,
-            [{"status": "A", "path": "notes/idea.md"}],
-            promotions=promotion,
-        )
-        expect(
-            "explicit_promotion_passes",
-            promoted["artifact_boundary_gate"]["verdict"] == "pass"
-            and promoted["artifact_boundary_gate"]["changed_artifacts"][0]["class"] == "promoted",
-        )
-
         deletion = guardrail.evaluate_gate(
             repo,
             [{"status": "D", "path": "docs/progress/old-status.md"}],
@@ -122,6 +102,16 @@ def run() -> dict[str, object]:
         (repo / "docs" / "progress" / "status.md").write_text("temporary\n", encoding="utf-8")
         run_git(repo, "add", ".")
         run_git(repo, "commit", "-m", "feat: add mixed artifacts")
+        promotion = repo / "allow.json"
+        promotion.write_text(json.dumps({
+            "revision": run_git(repo, "rev-parse", "HEAD"),
+            "promotions": [{"path": "docs/progress/status.md", "rationale": "retained fixture",
+                            "blob": run_git(repo, "rev-parse", "HEAD:docs/progress/status.md"),
+                            "verifier": "local check"}],
+        }), encoding="utf-8")
+        promoted = guardrail.check_range(repo, "main", "HEAD", promotion)
+        expect("explicit_promotion_passes", promoted["passed"])
+
         _, changes = guardrail.collect_changes(repo, "main", "HEAD")
         mixed = guardrail.evaluate_gate(repo, changes)
         expect(

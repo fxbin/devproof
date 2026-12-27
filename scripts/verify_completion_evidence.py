@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # [INPUT]: 本地完成记录，可选的可信版本文件和提交 SHA。
-# [OUTPUT]: 报告完成范围、记录冲突和 CI 身份错配。
+# [OUTPUT]: 分开报告复核状态、完成范围与 CI 身份错配。
 # [POS]: 所有相对引用只从证据文件所在目录解析。独立命令与发布核验共用。
 # [PROTOCOL]: Update this header on change, then check AGENTS.md
 """Verify completion evidence before done/ready/handoff claims."""
@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime
 import shlex
+import re
 import json
 from pathlib import Path
 
@@ -176,6 +177,31 @@ def ci_errors(data: dict, ci_version: str | None, ci_sha: str | None) -> list[st
     return errors
 
 
+def review_status(payload, evidence, same_model, blockers, ci_sha):
+    """只核对声明及其引用。审批人身份和真实复核内容仍由宿主确认。"""
+    review = payload.get("review", {})
+    status = review.get("status", "unverified")
+    if status == "independent" and same_model:
+        blockers.append("same-model work cannot be independent")
+        return "self_review"
+    if status not in ("independent", "waived"):
+        return "self_review" if same_model else status
+    revision = review.get("revision")
+    name = review.get("record", "")
+    record = evidence.parent / name
+    if (not revision or (ci_sha and ci_sha != revision) or not record.is_file()
+            or record.is_symlink() or not record.resolve().is_relative_to(evidence.parent)
+            or record.samefile(evidence) or record.stat().st_size > 1024 * 1024):
+        blockers.append("missing or mismatched review record")
+        return "unverified"
+    body = record.read_text(encoding="utf-8")
+    # 清单也会带有提交号。只承认单独记录的、与本次声明一致的版本行。
+    if not re.search(rf"^Review: {status} {revision}$", body, re.MULTILINE):
+        blockers.append("review record does not match this status and revision")
+        return "unverified"
+    return status
+
+
 def evaluate_completion_evidence(
     evidence_path: Path, *, ci_version: str | None = None, ci_sha: str | None = None
 ) -> dict[str, object]:
@@ -204,6 +230,7 @@ def evaluate_completion_evidence(
     )
 
     blockers = ci_errors(payload, ci_version, ci_sha)
+    review = review_status(payload, resolved_evidence, same_model_self_review, blockers, ci_sha)
     warnings: list[str] = []
     if status == "passed" and result.get("exit_code") not in (None, 0):
         blockers.append("passed evidence contradicts nonzero exit_code")
@@ -285,6 +312,8 @@ def evaluate_completion_evidence(
         "worker_model": worker_model,
         "verifier_model": verifier_model,
         "same_model_self_review": same_model_self_review,
+        "review_status": review,
+        "review_identity_verified": False,
         "blockers": blockers,
         "warnings": warnings,
         "covered_scope": covered_scope,

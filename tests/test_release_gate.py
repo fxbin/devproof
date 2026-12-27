@@ -1,6 +1,6 @@
 """
 [INPUT]: 用临时目录构造完成证据及本地文件。
-[OUTPUT]: 覆盖证据路径、无效字段、自审及 CI 身份错配。
+[OUTPUT]: 覆盖证据路径、四种复核声明、无效字段及 CI 身份错配。
 [POS]: 与主仓工作流测试共享完成证据校验器。
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 """
@@ -84,6 +84,37 @@ class CompletionEvidenceTests(unittest.TestCase):
                 self.payload = original | patch
                 self.assertFalse(self.allowed())
                 self.payload = original
+
+    def test_review_status_requires_scope_and_evidence(self):
+        self.assertTrue(self.allowed())
+        self.assertEqual(evaluate_completion_evidence(self.path)["review_status"], "unverified")
+        self.payload["review"] = {"status": "independent", "revision": "a"*40, "record": "review.md"}
+        self.assertFalse(self.allowed())
+        (self.root / "review.md").write_text("checked paths", encoding="utf-8")
+        self.assertFalse(self.allowed())
+        (self.root / "review.md").write_text("Review: independent " + "a"*40 + "\nChecked file isolation", encoding="utf-8")
+        self.assertTrue(self.allowed())
+        self.assertEqual(evaluate_completion_evidence(self.path)["review_status"], "independent")
+        self.payload.update(worker_model="model", verifier_model="model")
+        self.assertFalse(self.allowed())
+        self.assertEqual(evaluate_completion_evidence(self.path)["review_status"], "self_review")
+        del self.payload["worker_model"], self.payload["verifier_model"]
+        self.payload["review"]["status"] = "waived"
+        self.assertFalse(self.allowed())
+        (self.root / "review.md").write_text("Review: waived " + "a"*40 + "\nOwner waived second opinion", encoding="utf-8")
+        self.assertTrue(self.allowed())
+        self.assertEqual(evaluate_completion_evidence(self.path)["review_status"], "waived")
+        self.payload["review"]["record"] = "evidence.json"
+        self.assertFalse(self.allowed())
+
+    def test_review_preview_cannot_substitute_for_review_or_waiver(self):
+        self.payload["review"] = {"status": "independent", "revision": "a"*40, "record": "scope.json"}
+        preview = {"status": "pending_review", "reviewed_files": 0, "preview": {"to": "a"*40}}
+        (self.root / "scope.json").write_text(json.dumps(preview), encoding="utf-8")
+        for kind in ("independent", "waived"):
+            self.payload["review"]["status"] = kind
+            self.assertFalse(self.allowed())
+            self.assertEqual(evaluate_completion_evidence(self.path)["review_status"], "unverified")
 
     def test_missing_fields_fail_schema(self):
         del self.payload["confidence_grade"]

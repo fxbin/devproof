@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-[INPUT]: 请求原文、引用屏蔽、动作否定和发布核验判断。
+[INPUT]: 请求原文、需求沟通和方案意图、引用与否定范围。
 [OUTPUT]: 只返回资料列表、视图标识和只读声明。
 [POS]: 按需查询资料，日常开发直接执行。
 [PROTOCOL]: Update this header on change, then check AGENTS.md
@@ -13,9 +13,16 @@ from request_intents import command_text, release_review_requested
 
 
 # --- 只索引资料。关键词没有授权、否决和风险评级的作用。 ---
+DESIGN = (
+    r"(?:沟通|讨论|梳理|澄清|确认|对齐|探讨)(?:一下|清楚|好)?(?:项目|产品|功能|业务)?需求"
+    r"|需求(?:的)?(?:沟通|讨论|梳理|澄清|分析|对齐)"
+    r"|(?:出|给|设计|提供|讨论|探讨|拟定|制定)(?:我)?(?:一下|一版|一份|一个)?(?:实现|技术|设计|改造|开发)?方案"
+    r"|(?:讨论|探讨)(?:一下)?(?:项目结构|系统架构|技术路线)|方案设计"
+    r"|\b(?:(?:discuss|clarify|gather) (?:the )?requirements|propose (?:a |the )?(?:plan|design)|solution design)\b"
+)
 PRINCIPLES = {
     "first-principles": (
-        r"第一性原理|技术选型|方案选型|(?:新?功能|架构|系统|方案)设计|设计.{0,16}(?:功能|架构|系统|网关)"
+        DESIGN + r"|第一性原理|技术选型|方案选型|(?:新?功能|架构|系统)设计|设计.{0,16}(?:功能|架构|系统|网关)"
         r"|[a-z][a-z0-9_.+-]{0,48}\s*还是\s*[a-z][a-z0-9_.+-]{0,48}.{0,12}(?:合适|选|更好)"
         r"|(?:用|选)\s*[a-z][a-z0-9_.+-]*\s*还是\s*[a-z]|(?:选用|选|比较|对比)\s*[a-z][a-z0-9_.+-]*\s*(?:和|与|还是|vs\.?)\s*[a-z]"
         r"|\b[\w.-]+ or [\w.-]+ for .{0,24}(?:cache|search|storage|queue|database)\b"
@@ -44,6 +51,8 @@ PRINCIPLES = {
 # 只把带有任务线索的续接请求视为查阅项目记忆。
 RESUME = (
     r"(?:接续|续接)(?=\s+[a-z0-9_]|.{0,16}(?:任务|工作|进度|会话|断点))"
+    r"|(?:昨天|上次|之前)的?(?:任务|进度|工作).{0,12}(?:继续|接着做)|(?:继续|接手)昨天的?(?:工作|进度)"
+    r"|(?:换了?|切换)分支.{0,8}(?:继续|接着做|接手)|(?:复查|复核|查看)已完成的?任务|(?:切换|迁移|整理|清理).{0,10}(?:项目|任务|决策)记录"
     r"|任务续接|(?:上个|上次|前一)(?:会话|任务).{0,6}接着做"
     r"|\b(?:resume|continue)\s+from (?:the |our )?(?:last |previous )?checkpoint\b"
     r"|\b(?:resume|continue)\s+.{0,24}\b(?:task|work|session)\b"
@@ -71,7 +80,7 @@ READINGS = {
         r"|\b(?:(?:code|pr|mr|pull request) review|review (?:the |this |my )?(?:pr|mr|pull request|diff|commit|changes|code)|large refactor)\b"
     ),
     "coordination-handoff-templates.md": r"交接|下个会话|handoff|session transfer",
-    "git-workflow-playbook.md": r"合并分支|提交代码|推送到|git (?:commit|merge|push|revert)|merge (?:the |this )?(?:branch|pr)",
+    "git-workflow-playbook.md": r"合并分支|提交代码|提交(?:并)?发布|推送到|git (?:commit|merge|push|revert)|merge (?:the |this )?(?:branch|pr)",
 }
 
 # --- 过滤被否定的动作，保留同一请求内其他动作和风险。 ---
@@ -101,8 +110,8 @@ ACTION = (
     r"|(?:resume|continue)\b|任务续接|(?:分析|性能|延迟)?归因"
     rf"|(?:read|write?|update?|change?|save?|record|modify|create?|check)(?:ing)? (?:the |a |current )*{MEMORY}"
     r"|消融(?:实验|测试|研究|分析)?|技术选型|架构设计|第一性原理|奥卡姆剃刀|ablation(?: study)?|first[- ]principles|occam['’]s razor"
-    r"|(?:部署|发布|上线|发版)(?:到|至)?(?:生产环境|生产|线上)?|(?:deploy(?:ment|ing)?|release|ship)(?: (?:it |this |the (?:app|service) )?to production)?"
-    rf"|{INDEPENDENT}|独立验收|只读复核|{REVIEW}|{TOOL}"
+    r"|提交并?发布|质检|准备上架|上架|(?:部署|发布|上线|发版)(?:到|至)?(?:生产环境|生产|线上)?|(?:deploy(?:ment|ing)?|release|ship)(?: (?:it |this |the (?:app|service) )?to production)?"
+    rf"|{DESIGN}|{INDEPENDENT}|独立验收|只读复核|{REVIEW}|{TOOL}"
     r"|(?:检查|比对|查看)?(?:生产|线上)?(?:数据库|数据|表结构)?迁移|migrate|(?:database )?migration|交接|handoff|提交代码|推送到(?:生产环境|生产|线上)?|合并分支|git (?:push|merge|commit))"
 )
 DENIED_ACTION = re.compile(PREFIX + ACTION + rf"(?:\s*(?:、|或是?|以及|和|\b(?:or|and)\b)\s*{ACTION})*")

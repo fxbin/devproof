@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 [INPUT]: Git 仓库根目录、审查范围和本机 OpenCodeReview CLI。
-[OUTPUT]: 以 JSON 返回待审文件、排除原因和规则，或明确回退原因。
+[OUTPUT]: 输出待审清单或回退原因。两者均标为未核验。
 [POS]: 由 ocr_update 选择兼容版本。实际审查由宿主执行。
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 """
@@ -93,7 +93,7 @@ def plan_review(binary, repo, base, target, commit, timeout=90):
     # 不转发提交说明或背景文本，不把文件选择视为审查通过。
     plan.pop("background", None)
     return {"status": "pending_review" if files else "no_reviewable_files",
-            "preview": plan, "rule_groups": groups, "reviewed_files": 0}
+            "preview": plan, "rule_groups": groups, "reviewed_files": 0, "review_status": "unverified"}
 
 
 def main():
@@ -107,7 +107,7 @@ def main():
     try:
         result = prepare(**vars(args))
     except ocr_update.REVIEW_ERRORS as exc:
-        print(json.dumps({"status": "host_fallback", "reviewed_files": 0, "reason": str(exc)}))
+        print(json.dumps({"status": "host_fallback", "reviewed_files": 0, "review_status": "unverified", "reason": str(exc)}))
         return 2
     print(json.dumps(result, ensure_ascii=False))
     return 0

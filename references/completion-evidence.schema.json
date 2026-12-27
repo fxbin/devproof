@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:skill-hub:devproof:completion-evidence.schema",
-  "$comment": "[INPUT]: CI 或手工核验的完成证据。 [OUTPUT]: v1 字段及 CI 版本和提交约束。 [POS]: verify_completion_evidence.py 校验入口。 [PROTOCOL]: Update this header on change, then check AGENTS.md",
+  "$comment": "[INPUT]: CI 或手工核验的完成证据。 [OUTPUT]: v1 字段、复核声明及 CI 版本和提交约束。 [POS]: verify_completion_evidence.py 校验入口。 [PROTOCOL]: Update this header on change, then check AGENTS.md",
   "dependentRequired": {
     "ci_version": ["ci_sha", "generated_at"],
     "ci_sha": ["ci_version", "generated_at"]
@@ -83,6 +83,16 @@
         "B",
         "C"
       ]
+    },
+    "review": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": {"enum": ["unverified", "self_review", "independent", "waived"]},
+        "revision": {"type": "string", "pattern": "^[0-9a-f]{40}(?:[0-9a-f]{24})?$"},
+        "record": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
     },
     "worker_model": {
       "type": "string",

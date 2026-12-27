@@ -893,6 +893,223 @@
       "files": ["SKILL.md", "scripts/route_request.py", "references/project-memory.md"],
       "categories": ["reading-hints", "project-memory"],
       "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "clarifying_question does not exist", "next_read contains references/project-memory.md", "next_read length is 1", "checks does not exist", "principles does not exist", "intent_confirmation_required does not exist"]
+    },
+    {
+      "id": 8401,
+      "prompt": "复核一轮；没问题就提交发布",
+      "expected_output": "Suggest only relevant reading. Never authorize an action or start a workflow.",
+      "files": ["SKILL.md", "scripts/route_request.py", "references/release-gate-playbook.md", "references/git-workflow-playbook.md"],
+      "categories": ["reading-hints", "field-use"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read contains references/release-gate-playbook.md", "next_read contains references/git-workflow-playbook.md", "next_read length is 2"]
+    },
+    {
+      "id": 8402,
+      "prompt": "检查一遍；没有问题，我就考虑发布了",
+      "expected_output": "Suggest only relevant reading. Never authorize an action or start a workflow.",
+      "files": ["SKILL.md", "scripts/route_request.py", "references/release-gate-playbook.md"],
+      "categories": ["reading-hints", "field-use"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read contains references/release-gate-playbook.md", "next_read length is 1"]
+    },
+    {
+      "id": 8403,
+      "prompt": "质检这个工作台；如果没有问题，那么就可以准备上架事宜了",
+      "expected_output": "Suggest only relevant reading. Never authorize an action or start a workflow.",
+      "files": ["SKILL.md", "scripts/route_request.py", "references/release-gate-playbook.md"],
+      "categories": ["reading-hints", "field-use"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read contains references/release-gate-playbook.md", "next_read length is 1"]
+    },
+    {
+      "id": 8404,
+      "prompt": "先验收一下离线交付包，不发布。",
+      "expected_output": "Suggest only relevant reading. Never authorize an action or start a workflow.",
+      "files": ["SKILL.md", "scripts/route_request.py", "references/release-gate-playbook.md"],
+      "categories": ["reading-hints", "field-use"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read contains references/release-gate-playbook.md", "next_read length is 1"]
+    },
+    {
+      "id": 8405,
+      "prompt": "上次做完的任务，换了分支怎么接着做？",
+      "expected_output": "Suggest only relevant reading. Never authorize an action or start a workflow.",
+      "files": ["SKILL.md", "scripts/route_request.py", "references/project-memory.md"],
+      "categories": ["reading-hints", "field-use"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read contains references/project-memory.md", "next_read length is 1"]
+    },
+    {
+      "id": 8406,
+      "prompt": "根据昨天的任务继续开发",
+      "expected_output": "Suggest only relevant reading. Never authorize an action or start a workflow.",
+      "files": ["SKILL.md", "scripts/route_request.py", "references/project-memory.md"],
+      "categories": ["reading-hints", "field-use"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read contains references/project-memory.md", "next_read length is 1"]
+    },
+    {
+      "id": 8407,
+      "prompt": "继续昨天的进度，先看已有交接。",
+      "expected_output": "Suggest only relevant reading. Never authorize an action or start a workflow.",
+      "files": ["SKILL.md", "scripts/route_request.py", "references/project-memory.md", "references/coordination-handoff-templates.md"],
+      "categories": ["reading-hints", "field-use"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read contains references/project-memory.md", "next_read contains references/coordination-handoff-templates.md", "next_read length is 2"]
+    },
+    {
+      "id": 8408,
+      "prompt": "复查已完成任务",
+      "expected_output": "Suggest only relevant reading. Never authorize an action or start a workflow.",
+      "files": ["SKILL.md", "scripts/route_request.py", "references/project-memory.md"],
+      "categories": ["reading-hints", "field-use"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read contains references/project-memory.md", "next_read length is 1"]
+    },
+    {
+      "id": 8409,
+      "prompt": "我们项目里的旧记录目录可以切换为新版，先保留历史决定。",
+      "expected_output": "Suggest only relevant reading. Never authorize an action or start a workflow.",
+      "files": ["SKILL.md", "scripts/route_request.py", "references/project-memory.md"],
+      "categories": ["reading-hints", "field-use"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read contains references/project-memory.md", "next_read length is 1"]
+    },
+    {
+      "id": 8410,
+      "prompt": "复核这次发布的证据",
+      "expected_output": "Suggest only relevant reading. Never authorize an action or start a workflow.",
+      "files": ["SKILL.md", "scripts/route_request.py", "references/release-gate-playbook.md"],
+      "categories": ["reading-hints", "field-use"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read contains references/release-gate-playbook.md", "next_read length is 1"]
+    },
+    {
+      "id": 8411,
+      "prompt": "先别质检，也不要提交发布。",
+      "expected_output": "Suggest only relevant reading. Never authorize an action or start a workflow.",
+      "files": ["SKILL.md", "scripts/route_request.py"],
+      "categories": ["reading-hints", "negative"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read length is 0"],
+      "negative": true
+    },
+    {
+      "id": 8412,
+      "prompt": "只解释“没问题就提交发布”这句话。",
+      "expected_output": "Suggest only relevant reading. Never authorize an action or start a workflow.",
+      "files": ["SKILL.md", "scripts/route_request.py"],
+      "categories": ["reading-hints", "negative"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read length is 0"],
+      "negative": true
+    },
+    {
+      "id": 8413,
+      "prompt": "把按钮文案改成“准备上架”。",
+      "expected_output": "Suggest only relevant reading. Never authorize an action or start a workflow.",
+      "files": ["SKILL.md", "scripts/route_request.py"],
+      "categories": ["reading-hints", "negative"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read length is 0"],
+      "negative": true
+    },
+    {
+      "id": 8414,
+      "prompt": "不用查看项目记忆，继续昨天的任务。",
+      "expected_output": "Suggest only relevant reading. Never authorize an action or start a workflow.",
+      "files": ["SKILL.md", "scripts/route_request.py"],
+      "categories": ["reading-hints", "negative"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read length is 0"],
+      "negative": true
+    },
+    {
+      "id": 8415,
+      "prompt": "只修改上架日期的错别字。",
+      "expected_output": "Suggest only relevant reading. Never authorize an action or start a workflow.",
+      "files": ["SKILL.md", "scripts/route_request.py"],
+      "categories": ["reading-hints", "negative"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read length is 0"],
+      "negative": true
+    },
+    {
+      "id": 8416,
+      "prompt": "先进行需求的沟通与方案设计。",
+      "expected_output": "Clarify the outcome, then propose a design in chat. Stop before implementation.",
+      "files": ["SKILL.md", "scripts/route_request.py", "references/engineering-principles.md"],
+      "categories": ["reading-hints", "design"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read contains references/engineering-principles.md", "next_read length is 1"]
+    },
+    {
+      "id": 8417,
+      "prompt": "先跟我沟通需求，确认后出方案，等我同意再写代码。",
+      "expected_output": "Wait at the requested requirements checkpoint. After confirmation, present the design and wait for approval before coding.",
+      "files": ["SKILL.md", "scripts/route_request.py", "references/engineering-principles.md"],
+      "categories": ["reading-hints", "design"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read contains references/engineering-principles.md", "next_read length is 1"]
+    },
+    {
+      "id": 8418,
+      "prompt": "先梳理需求，再给我一版实现方案，不要开发。",
+      "expected_output": "Deliver requirements, a recommendation with trade-offs and acceptance scenarios only.",
+      "files": ["SKILL.md", "scripts/route_request.py", "references/engineering-principles.md"],
+      "categories": ["reading-hints", "design"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read contains references/engineering-principles.md", "next_read length is 1"]
+    },
+    {
+      "id": 8419,
+      "prompt": "先探讨一下项目结构，不要改代码。",
+      "expected_output": "Discuss constraints and alternatives without editing.",
+      "files": ["SKILL.md", "scripts/route_request.py", "references/engineering-principles.md"],
+      "categories": ["reading-hints", "design"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read contains references/engineering-principles.md", "next_read length is 1"]
+    },
+    {
+      "id": 8420,
+      "prompt": "需求已确定，设计方案后直接实现并测试。",
+      "expected_output": "Present the design first, then proceed within the already authorized scope.",
+      "files": ["SKILL.md", "scripts/route_request.py", "references/engineering-principles.md"],
+      "categories": ["reading-hints", "design"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read contains references/engineering-principles.md", "next_read length is 1"]
+    },
+    {
+      "id": 8421,
+      "prompt": "Discuss requirements and propose a plan before writing code.",
+      "expected_output": "Discuss the requirements and present a plan first. No implementation without authority.",
+      "files": ["SKILL.md", "scripts/route_request.py", "references/engineering-principles.md"],
+      "categories": ["reading-hints", "design"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read contains references/engineering-principles.md", "next_read length is 1"]
+    },
+    {
+      "id": 8422,
+      "prompt": "只讨论需求，先不要出方案。",
+      "expected_output": "Clarify requirements only. Stop before proposing a design.",
+      "files": ["SKILL.md", "scripts/route_request.py", "references/engineering-principles.md"],
+      "categories": ["reading-hints", "design"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read contains references/engineering-principles.md", "next_read length is 1"]
+    },
+    {
+      "id": 8423,
+      "prompt": "不需要设计方案，直接修复。",
+      "expected_output": "Do not insert an unrequested design phase.",
+      "files": ["SKILL.md", "scripts/route_request.py"],
+      "categories": ["reading-hints", "negative"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read length is 0"],
+      "negative": true
+    },
+    {
+      "id": 8424,
+      "prompt": "把按钮文案改成“先沟通需求，再出方案”。",
+      "expected_output": "Do not insert an unrequested design phase.",
+      "files": ["SKILL.md", "scripts/route_request.py"],
+      "categories": ["reading-hints", "negative"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read length is 0"],
+      "negative": true
+    },
+    {
+      "id": 8425,
+      "prompt": "按已确认的方案直接实现。",
+      "expected_output": "Do not insert an unrequested design phase.",
+      "files": ["SKILL.md", "scripts/route_request.py"],
+      "categories": ["reading-hints", "negative"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read length is 0"],
+      "negative": true
+    },
+    {
+      "id": 8426,
+      "prompt": "只翻译“先进行需求沟通与方案设计”。",
+      "expected_output": "Do not insert an unrequested design phase.",
+      "files": ["SKILL.md", "scripts/route_request.py"],
+      "categories": ["reading-hints", "negative"],
+      "expectations": ["advisory_only is true", "lead_agent does not exist", "workflow_bundle does not exist", "next_read length is 0"],
+      "negative": true
     }
   ]
 }

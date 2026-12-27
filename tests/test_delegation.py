@@ -1,6 +1,6 @@
 """
 [INPUT]: 模拟 OCR 命令的 JSON 和被审仓库路径。
-[OUTPUT]: 检验只读命令、范围一致性、完整性与回退。
+[OUTPUT]: 检验待审状态、范围一致性、完整性与回退。
 [POS]: 离线可运行。真实 CLI 验收另用临时仓库。
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 """
@@ -44,6 +44,7 @@ class DelegationTests(unittest.TestCase):
         result = self.prepare()
         self.assertEqual(result["status"], "pending_review")
         self.assertEqual(result["reviewed_files"], 0)
+        self.assertEqual(result["review_status"], "unverified")
         self.assertEqual(result["preview"]["excluded_files"][0]["exclude_reason"], "secret_exclude")
         self.assertEqual(self.run.call_args_list[0].args[0], ["/bin/ocr", "delegate", "preview", "--format", "json"])
         self.assertEqual(self.run.call_args_list[1].args[0], ["/bin/ocr", "delegate", "rule", "--format", "json", "--", "-a b.py"])

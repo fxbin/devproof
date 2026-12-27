@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 [INPUT]: 当前工作树的 Git 摘要、决策索引和带修订号的任务快照。
-[OUTPUT]: 只读预览待对齐记录。按修订号追加决定或更新本地进度。
+[OUTPUT]: 只读列出跨分支历史及项目交接入口。按修订号追加决定或更新当前分支进度。
 [POS]: 决策读取主工作树，进度仅写任务工作树。拦截已跟踪的进度和原始证据。
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 """
@@ -260,16 +260,76 @@ def worktree_digest(root):
     return digest.hexdigest()
 
 
+def task_header(body, task):
+    require(body.startswith(f"{TASK_MARK}\n# {task}\n\n"), "unexpected task format")
+    header = body.splitlines()
+    require(len(header) > 10 and re.fullmatch(r"Worktree: (?:[a-f0-9]{64}|-)", header[10]),
+            "missing or invalid worktree digest")
+    require(header[3].startswith("Branch: ") and header[4].startswith("Commit: ")
+            and header[5].startswith("Updated: ") and header[6] in
+            ("Status: active", "Status: blocked", "Status: paused", "Status: done"),
+            "invalid checkpoint header")
+    return header
+
+
+def discover_tasks(root, info, selected):
+    """只看当前工作树。其他分支的记录没有写入令牌，不替换当前任务。"""
+    directory = safe(root, notes.STATE + "/tasks")
+    suffix = task_file(root, info, "id").name[2:]
+    tasks, history, invalid = [], [], []
+    if selected:
+        slug(selected)
+    for path in sorted(directory.glob("*.md")):
+        match = re.fullmatch(rf"({notes.SLUG})-[a-f0-9]{{16}}\.md", path.name)
+        if not match or path.is_symlink() or not path.is_file():
+            continue
+        key = match[1]
+        if path.name.endswith(suffix):
+            tasks.append(key)
+            continue
+        if selected and key != selected:
+            continue
+        try:
+            body = text(path)
+            lines = task_header(body, key)
+            branch = lines[3][8:]
+            head = lines[4][8:]
+            require(head == "unborn" or re.fullmatch(r"[a-f0-9]{40}(?:[a-f0-9]{24})?", head),
+                    "invalid recorded commit")
+            require(branch and task_file(root, {"branch": branch, "head": head}, key) == path,
+                    "task branch mismatch")
+        except (ValueError, OSError):
+            invalid.append(path.name)
+            continue
+        item = {"task": key, "branch": branch, "commit": head, "status": lines[6][8:],
+                "updated": lines[5][9:], "path": path.relative_to(root).as_posix(),
+                "read_only": True, "stale": True}
+        if selected:
+            item.update(snapshot=body, merged=None)
+            if head != "unborn" and info["head"]:
+                try:
+                    # 仅确认已记录提交的祖先关系。缺失、压缩合并和未提交工作须另查。
+                    ancestor = run_git(root, "merge-base", head, info["head"], allowed=(0, 1))
+                    item["merged"] = ancestor == head
+                except RuntimeError:
+                    pass
+        history.append(item)
+    info.update(tasks=tasks, history=history)
+    if invalid:
+        info["invalid_history"] = invalid
+    folder = root / ".agents/handoff"
+    if not folder.is_symlink() and folder.is_dir():
+        info["handoffs"] = sorted(p.relative_to(root).as_posix() for p in folder.glob("*.md")
+                                  if not p.is_symlink() and p.is_file())
+
+
 def read_task(root, info, task, worktree=None):
     path = task_file(root, info, task)
     if not path.exists():
         return {"task": task, "revision": "new"}
     body = text(path)
-    require(body.startswith(f"{TASK_MARK}\n# {task}\n\n"), "unexpected task format")
-    header = body.splitlines()
-    require(len(header) >= 10 and header[3] == "Branch: " + info["branch"], "unexpected task branch")
-    require(len(header) > 10 and re.fullmatch(r"Worktree: (?:[a-f0-9]{64}|-)", header[10]),
-            "missing or invalid worktree digest")
+    header = task_header(body, task)
+    require(header[3] == "Branch: " + info["branch"], "unexpected task branch")
     head = header[4].removeprefix("Commit: ")
     topic = header[7].removeprefix("Topic: ")
     recorded = header[8].removeprefix("Decision: ")
@@ -340,12 +400,13 @@ def execute(args):
     if args.command == "check":
         return info
     if args.command == "show":
-        directory = safe(root, notes.STATE + "/tasks")
-        suffix = task_file(root, info, "id").name[2:]
-        info["tasks"] = sorted(p.name.removesuffix(suffix) for p in directory.glob("*" + suffix)
-                               if p.is_file() and not p.is_symlink())
+        discover_tasks(root, info, args.task)
         if args.task:
-            info["state"] = read_task(root, info, args.task)
+            if args.task not in info["tasks"] and (info["history"] or info.get("invalid_history")):
+                info["state"] = {"task": args.task, "status": "history_only", "stale": True,
+                                 "read_only": True, "stale_reasons": ["branch"]}
+            else:
+                info["state"] = read_task(root, info, args.task)
         topic = args.topic or info.get("state", {}).get("topic")
         if topic and topic != "-":
             name = info["active"].get(slug(topic))

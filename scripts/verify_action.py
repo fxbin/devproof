@@ -1,9 +1,11 @@
-# [INPUT]: 显式传入的契约、差异、决策目录或证据路径。
-# [OUTPUT]: 按请求执行单项核验，证据格式错误时拒绝通过。
+# [INPUT]: 显式指定的交付目录、契约、差异、决策目录或证据路径。
+# [OUTPUT]: 按请求核对文件清单和字节摘要或执行单项核验。
 # [POS]: 复用已有核验器，不创建状态文件，不授权发布。
 # [PROTOCOL]: Update this header on change, then check AGENTS.md
 import argparse
+import hashlib
 import json
+import os
 from pathlib import Path
 import re
 
@@ -229,7 +231,42 @@ def _verify_contract_lock(
     }
 
 
-def verify_action(check, *, repo_path, text="", diff_file=None, contract_spec=None, completion_evidence=None):
+def delivery_identity(folder, expected):
+    """核对整个交付目录，不执行文件或把摘要相同当作行为验收。"""
+    if not folder or folder.is_symlink() or not folder.is_dir():
+        raise ValueError("Specify a regular --delivery-dir")
+    files = {}
+
+    def fail(error):
+        raise error
+
+    for parent, dirs, names in os.walk(folder, onerror=fail):
+        for name in dirs + names:
+            path = Path(parent) / name
+            if path.is_symlink() or name.lower() in {".git", ".agents"}:
+                raise ValueError(f"Unexpected link or private directory: {path}")
+        for name in names:
+            path = Path(parent) / name
+            if not path.is_file():
+                raise ValueError(f"Expected regular file: {path}")
+            with path.open("rb") as stream:
+                files[path.relative_to(folder).as_posix()] = hashlib.file_digest(stream, "sha256").hexdigest()
+    if not files:
+        raise ValueError("Empty delivery")
+    encoded = json.dumps(files, sort_keys=True, separators=(",", ":")).encode()
+    digest = hashlib.sha256(encoded).hexdigest()
+    matches = None if expected is None else digest == expected
+    return {"allowed": matches is not False, "details": {"files": files, "digest": digest,
+            "matches": matches, "behavior_verified": False, "review_status": "unverified"},
+            "summary": "File identity only. Test the delivered copy and user operations separately."}
+
+
+def verify_action(check, *, repo_path, text="", diff_file=None, contract_spec=None, completion_evidence=None,
+                  delivery_dir=None, expected_digest=None):
+    if check == "delivery":
+        return delivery_identity(delivery_dir, expected_digest)
+    if delivery_dir is not None or expected_digest is not None:
+        raise ValueError("Delivery flags require --check delivery")
     if check == "yagni":
         return _verify_yagni(diff_file)
     if check == "contract-lock":
@@ -255,9 +292,11 @@ def verify_action(check, *, repo_path, text="", diff_file=None, contract_spec=No
 
 def main():
     parser = argparse.ArgumentParser(description="Run one local check. Paths use the calling directory.")
-    parser.add_argument("--check", required=True, choices=["yagni", "contract-lock", "agent-notes",
+    parser.add_argument("--check", required=True, choices=["delivery", "yagni", "contract-lock", "agent-notes",
                                                           "release-gate", "completion-evidence"])
     parser.add_argument("--repo", type=Path, default=Path.cwd(), dest="repo_path")
+    parser.add_argument("--delivery-dir", type=Path)
+    parser.add_argument("--expected-digest")
     parser.add_argument("--diff-file", type=Path)
     parser.add_argument("--contract-spec", type=Path)
     parser.add_argument("--completion-evidence", type=Path)

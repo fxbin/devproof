@@ -1,5 +1,5 @@
 # [INPUT]: 请求原文、引用范围和明确拒绝的动作。
-# [OUTPUT]: 屏蔽引用和否定范围，识别明确的发布核验请求。
+# [OUTPUT]: 屏蔽引用和否定范围，识别条件发布、交付包验收和商品质检。
 # [POS]: 只供资料查询与发布范围预检使用。不分配角色或授予权限。
 # [PROTOCOL]: Update this header on change, then check AGENTS.md
 """Small request modifiers; keyword evidence never grants execution authority."""
@@ -41,6 +41,9 @@ def release_review_requested(text: str) -> bool:
     source = command_text(text)
     pattern = (
         r"(?:发布|发版|上线|提交)前验收|正式验收|发布验收|发布门禁|上线验收|发布前"
+        r"|(?:没(?:有)?问题|通过|无误)(?:了)?(?:就|再|后)?(?:提交并?)?(?:发布|上线|发版)"
+        r"|(?:考虑|准备)(?:上架|发布)|(?:质检|验收)(?:一下)?(?:这[个份套]|当前|离线)?(?:工作台|交付包|成品|商品)"
+        r"|(?:核对|复核|检查).{0,8}(?:发布|上线)的?证据"
         r"|(?:能不能|能否|可以|要不要|是否|可否).{0,6}(?:发版|发布|上线)|能不能提交"
         r"|(?:现在|版本|这版)能(?:发布|发版|发吗|上线)|能(?:发布|发版|上线)吗|上线吗"
         r"|\b(?:ship or hold|ready to (?:ship|release|deploy)|release[ -](?:readiness|candidate|gate)"

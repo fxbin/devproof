@@ -1,6 +1,6 @@
 <!--
 [INPUT]: 主工作树的日期笔记和任务所在工作树的快照。
-[OUTPUT]: 决策替代链、提交范围和状态写入规则。
+[OUTPUT]: 决策替代链、当前分支写入和历史只读边界。
 [POS]: 定义文件合同。命令用法见项目记忆。
 [PROTOCOL]: Update this header on change, then check AGENTS.md
 -->
@@ -28,3 +28,5 @@
 - 原始证据放在忽略的 `.agents/evidence/`。禁止提交。提交前检查拒绝强制暂存。
 
 [命令与授权边界](project-memory.md) · [操作示例](../assets/project-memory-example.md)
+
+同一工作树内，历史记录按任务名和原分支展示。历史记录不返回写入令牌。合入只证明提交祖先关系。创建当前分支进度须另有授权。工作树被删除后，工具不能找回其本地文件。
